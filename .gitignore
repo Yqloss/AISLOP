@@ -1,0 +1,21 @@
+# Rust build artifacts
+/rust/target/
+
+# C++ CMake build artifacts
+/cpp/build/
+
+# BlackBerry 2006 J2ME compiled build artifacts
+/blackberry2006/build/
+
+# Smart Fridge C99 compiled binary & object files
+/fridge/c-embedded/velvetlock-fridge
+/fridge/c-embedded/*.o
+
+# Python cache
+__pycache__/
+*.py[cod]
+
+# OS / editor noise
+.DS_Store
+*.swp
+*~

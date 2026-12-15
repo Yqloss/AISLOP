@@ -1,0 +1,271 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="theme-color" content="#ff3d81" />
+  <title>VelvetLock · VL1 Zero-Knowledge E2EE Messenger</title>
+  <link rel="manifest" href="./manifest.json" />
+  <link rel="stylesheet" href="./style.css" />
+</head>
+<body>
+  <div id="toast-stack" aria-live="polite"></div>
+
+  <!-- Main VelvetLock Shell -->
+  <div id="app-shell">
+    <!-- Top Bar -->
+    <header class="topbar">
+      <div class="brand-wrap">
+        <button id="btn-mobile-menu" class="mobile-menu-btn" title="Contacts">☰</button>
+        <div class="brand-logo" aria-hidden="true">🔒</div>
+        <div class="brand-text">
+          <h1>VelvetLock</h1>
+          <div class="brand-sub">VL1 · X25519 + ChaCha20-Poly1305 · Double Ratchet · Sealed Sender</div>
+        </div>
+      </div>
+
+      <div class="topbar-status">
+        <div id="relay-pill" class="pill">
+          <span class="pill-dot"></span>
+          <span id="relay-status-text">Connecting...</span>
+        </div>
+        <span id="onion-header-badge" class="tag cyan hidden">🧅 Onion</span>
+        <span id="chaff-header-badge" class="tag rose hidden">🫧 Chaff: <b id="chaff-count-hdr">0</b></span>
+      </div>
+
+      <div class="topbar-actions">
+        <a href="/fridge" class="btn btn-sm" title="Switch to Smart Fridge 3.5°C Mode">🧊 Fridge</a>
+        <button id="btn-open-vault" class="btn btn-sm" title="Encrypted Local Vault (VL1V)">🗄️ Vault</button>
+        <button id="btn-panic" class="btn btn-sm btn-danger" title="Instant Calculator Camouflage (Press Esc twice)">🚨 Panic</button>
+      </div>
+    </header>
+
+    <!-- Main Split Workspace -->
+    <div class="workspace">
+      <!-- Left Sidebar -->
+      <aside id="sidebar" class="sidebar">
+        <!-- Identity Card -->
+        <section class="identity-card">
+          <div class="id-row">
+            <div class="id-name">
+              <span>🦊</span>
+              <span id="my-alias">Velvet Agent</span>
+            </div>
+            <button id="btn-edit-alias" class="btn btn-sm btn-ghost" title="Rename">✏️</button>
+          </div>
+          <div id="my-mailbox-display" class="id-mailbox" title="Blinded Mailbox ID (SHA-256)">Loading VL1 identity...</div>
+          <div class="id-actions">
+            <button id="btn-copy-invite" class="btn btn-sm btn-primary">📋 Copy Invite</button>
+            <button id="btn-add-peer" class="btn btn-sm">➕ Add Contact</button>
+          </div>
+        </section>
+
+        <!-- Privacy Shield Controls -->
+        <section class="privacy-controls">
+          <div class="ctrl-row">
+            <span>🧅 Multi-Hop Onion Routing</span>
+            <label class="switch">
+              <input id="toggle-onion" type="checkbox" />
+              <span class="slider"></span>
+            </label>
+          </div>
+          <div class="ctrl-row">
+            <span>🫧 Cover Traffic (Chaff) <span id="chaff-counter" class="ctrl-badge">0 pkts</span></span>
+            <label class="switch">
+              <input id="toggle-chaff" type="checkbox" />
+              <span class="slider"></span>
+            </label>
+          </div>
+          <button id="btn-spawn-demo" class="btn btn-sm" style="margin-top:4px;width:100%;">
+            ✨ Spawn Local Demo Peer (Self-Test Chat)
+          </button>
+        </section>
+
+        <!-- Direct Peers & Encrypted Groups -->
+        <div class="sidebar-section-hdr">
+          <span>Encrypted Chats &amp; Groups</span>
+          <button id="btn-new-group" class="btn btn-sm btn-ghost" title="Create E2EE Group Room">＋ Group</button>
+        </div>
+        <div id="peer-list" class="peer-list"></div>
+
+        <!-- Bottom Cryptographic Utilities -->
+        <div class="sidebar-tools">
+          <button id="btn-open-stego" class="btn btn-sm">🕵️ Stego / Armor</button>
+          <button id="btn-open-deaddrop" class="btn btn-sm">📮 Dead-Drop</button>
+          <button id="btn-open-studio-side" class="btn btn-sm">🎨 Sticker Studio</button>
+          <button id="btn-relay-settings" class="btn btn-sm">📡 Relay Config</button>
+        </div>
+      </aside>
+
+      <!-- Right Chat Stage -->
+      <main class="chat-stage">
+        <!-- Chat Header -->
+        <div id="chat-header" class="chat-header hidden">
+          <div class="chat-peer-info">
+            <div id="chat-peer-avatar" class="peer-avatar">🦊</div>
+            <div>
+              <div class="chat-peer-title">
+                <span id="chat-peer-name">—</span>
+                <span id="chat-verified-badge" class="tag emerald hidden">✓ Verified</span>
+                <span id="chat-pq-badge" class="tag rose hidden">⚛️ PQ-PSK</span>
+              </div>
+              <div id="chat-peer-sub" class="chat-peer-sub">
+                <span>VL1 Double Ratchet · Sealed Sender</span>
+              </div>
+            </div>
+          </div>
+          <div class="chat-header-actions">
+            <button id="btn-toggle-inspector" class="btn btn-sm" title="Double Ratchet Crypto Inspector">🔬 Inspector</button>
+            <button id="btn-open-sas" class="btn btn-sm" title="60-Digit Safety Number & Emoji SAS">🛡️ Safety #</button>
+          </div>
+        </div>
+
+        <!-- Expandable Double Ratchet Inspector -->
+        <div id="crypto-inspector" class="crypto-inspector hidden">
+          <div class="insp-card">
+            <div class="insp-label">Double Ratchet Counters</div>
+            <div id="insp-counters" class="insp-val">DH: 0 · Ns: 0 · Nr: 0 · PN: 0</div>
+          </div>
+          <div class="insp-card">
+            <div class="insp-label">Current DHs Public Key</div>
+            <div id="insp-dhs" class="insp-val">—</div>
+          </div>
+          <div class="insp-card">
+            <div class="insp-label">Sealed Sender &amp; Bucket Pad</div>
+            <div id="insp-meta" class="insp-val">VL1S Active · Bucket: 256 B</div>
+          </div>
+          <div class="insp-card">
+            <div class="insp-label">Post-Quantum Hybrid PSK</div>
+            <div class="psk-row">
+              <input id="insp-psk-input" type="password" placeholder="Optional PQ-PSK phrase or 64-hex..." />
+              <button id="btn-apply-psk" class="btn btn-sm btn-primary">Apply</button>
+            </div>
+          </div>
+        </div>
+
+        <!-- Message Feed -->
+        <div id="message-feed" class="message-feed">
+          <div id="empty-stage" class="empty-stage">
+            <div style="font-size:44px;">🔮</div>
+            <h2>Welcome to VelvetLock VL1</h2>
+            <p>
+              Every message is protected by X3DH + Double Ratchet, Sealed Sender (<code>VL1S</code>), fixed-bucket traffic padding, and optional Post-Quantum PSK &amp; Onion Routing.
+            </p>
+            <div class="empty-actions">
+              <button id="btn-empty-demo" class="btn btn-primary">✨ Spawn Local Demo Peer</button>
+              <button id="btn-empty-add" class="btn">➕ Import Peer Invite</button>
+              <button id="btn-empty-copy" class="btn">📋 Copy My Invite</button>
+            </div>
+          </div>
+        </div>
+
+        <!-- Composer Area -->
+        <div id="composer-area" class="composer-area hidden">
+          <!-- Floating Animated Sticker Drawer -->
+          <div id="sticker-drawer" class="sticker-drawer hidden">
+            <div class="sticker-tabs">
+              <button class="sticker-tab active" data-pack="cute">🐱 软萌贴贴</button>
+              <button class="sticker-tab" data-pack="flirty">💋 微醺撩人</button>
+              <button class="sticker-tab" data-pack="velvet">🔒 暗夜密语</button>
+              <button class="sticker-tab" data-pack="custom">✨ 我的创作</button>
+              <button id="btn-open-studio" class="btn btn-sm btn-primary" style="flex:0 0 auto;">＋ Studio</button>
+            </div>
+            <div id="sticker-grid" class="sticker-grid"></div>
+          </div>
+
+          <!-- Quote-Reply / Edit Context Banner -->
+          <div id="reply-banner" class="reply-banner hidden">
+            <span id="reply-banner-text">Replying to...</span>
+            <button id="btn-cancel-reply" class="btn btn-sm btn-ghost">✕</button>
+          </div>
+
+          <!-- Composer Controls Toolbar -->
+          <div class="composer-toolbar">
+            <div class="toolbar-left">
+              <button id="btn-sticker-toggle" class="btn btn-sm" title="Animated Stickers">🩷 Stickers</button>
+              <button id="btn-view-once" class="btn btn-sm btn-toggle" title="View-Once Blurred Secret">👁️ View-Once</button>
+              <select id="burn-select" class="burn-select" title="Burn-After-Reading Timer">
+                <option value="0">🔥 Burn: Off</option>
+                <option value="5">🔥 Burn: 5s</option>
+                <option value="30">🔥 Burn: 30s</option>
+                <option value="300">🔥 Burn: 5m</option>
+              </select>
+            </div>
+            <div class="toolbar-right">
+              <button id="btn-voice-rec" class="btn btn-sm" title="Record Encrypted Voice Note (Mic or Synth)">🎙️ Voice</button>
+              <button id="btn-voice-synth" class="btn btn-sm" title="Send Instant Encrypted Synth Chime Note">🎹 Synth Voice</button>
+            </div>
+          </div>
+
+          <!-- Input Row -->
+          <div class="composer-row">
+            <textarea id="msg-input" class="composer-input" rows="1" placeholder="Write an end-to-end encrypted message... (Enter to send)"></textarea>
+            <button id="btn-send" class="btn btn-primary" style="height:42px;padding:0 18px;">Send 🔒</button>
+          </div>
+        </div>
+      </main>
+    </div>
+  </div>
+
+  <!-- ======================================================================
+       Modal Container (Dynamically Populated / Swapped)
+       ====================================================================== -->
+  <div id="modal-backdrop" class="modal-backdrop hidden" role="dialog" aria-modal="true">
+    <div id="modal-card" class="modal-card"></div>
+  </div>
+
+  <!-- ======================================================================
+       Working Scientific Calculator Camouflage (Panic & Duress Mode)
+       ====================================================================== -->
+  <div id="calc-camouflage" class="hidden" aria-label="Scientific Calculator">
+    <div class="calc-body">
+      <div class="calc-header">
+        <span>SciCalc Pro · DEG</span>
+        <span>v4.2</span>
+      </div>
+      <div class="calc-display">
+        <div id="calc-expr" class="calc-expr">&nbsp;</div>
+        <div id="calc-result" class="calc-result">0</div>
+      </div>
+      <div class="calc-grid" id="calc-grid">
+        <button class="calc-key fn" data-k="sin">sin</button>
+        <button class="calc-key fn" data-k="cos">cos</button>
+        <button class="calc-key fn" data-k="tan">tan</button>
+        <button class="calc-key fn" data-k="sqrt">√</button>
+        <button class="calc-key clr" data-k="C">C</button>
+
+        <button class="calc-key fn" data-k="ln">ln</button>
+        <button class="calc-key fn" data-k="(">(</button>
+        <button class="calc-key fn" data-k=")">)</button>
+        <button class="calc-key fn" data-k="sq">x²</button>
+        <button class="calc-key clr" data-k="BS">⌫</button>
+
+        <button class="calc-key" data-k="7">7</button>
+        <button class="calc-key" data-k="8">8</button>
+        <button class="calc-key" data-k="9">9</button>
+        <button class="calc-key op" data-k="/">÷</button>
+        <button class="calc-key fn" data-k="pi">π</button>
+
+        <button class="calc-key" data-k="4">4</button>
+        <button class="calc-key" data-k="5">5</button>
+        <button class="calc-key" data-k="6">6</button>
+        <button class="calc-key op" data-k="*">×</button>
+        <button class="calc-key fn" data-k="e">e</button>
+
+        <button class="calc-key" data-k="1">1</button>
+        <button class="calc-key" data-k="2">2</button>
+        <button class="calc-key" data-k="3">3</button>
+        <button class="calc-key op" data-k="-">−</button>
+        <button class="calc-key fn" data-k="pct">%</button>
+
+        <button class="calc-key" data-k="0" style="grid-column:span 2;">0</button>
+        <button class="calc-key" data-k=".">.</button>
+        <button class="calc-key op" data-k="+">+</button>
+        <button class="calc-key eq" data-k="=">=</button>
+      </div>
+    </div>
+  </div>
+
+  <script type="module" src="./app.js"></script>
+</body>
+</html>

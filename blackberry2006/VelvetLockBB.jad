@@ -1,0 +1,10 @@
+MIDlet-Name: VelvetLock BB2006
+MIDlet-Version: 1.0.0
+MIDlet-Vendor: VelvetLock Security Labs
+MIDlet-Description: Ultra-Secure E2EE Messenger for BlackBerry OS 4.1 (8700c / Pearl 8100)
+MIDlet-Jar-URL: velvetlock-bb2006.jar
+MIDlet-1: VelvetLock, , com.velvetlock.bb.VelvetBbMidlet
+MicroEdition-Configuration: CLDC-1.1
+MicroEdition-Profile: MIDP-2.0
+RIM-MIDlet-Flags-1: 0
+RIM-MIDlet-Position-1: 1

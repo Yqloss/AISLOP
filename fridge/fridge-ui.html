@@ -1,0 +1,2476 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<meta name="theme-color" content="#070b12">
+<title>FrostByte™ Family Hub · Smart Refrigerator</title>
+<style>
+  :root {
+    --bg-chassis: #05080e;
+    --bg-panel: rgba(14, 23, 36, 0.72);
+    --bg-glass: rgba(165, 226, 255, 0.06);
+    --bg-glass-hi: rgba(165, 226, 255, 0.12);
+    --border-ice: rgba(135, 215, 255, 0.22);
+    --ice-cyan: #5eead4;
+    --ice-blue: #38bdf8;
+    --ice-frost: #bae6fd;
+    --ice-amber: #fbbf24;
+    --ice-rose: #fb7185;
+    --text-main: #eef7ff;
+    --text-dim: #8aa4bd;
+
+    --vl-bg: #0c0614;
+    --vl-surface: rgba(27, 15, 42, 0.84);
+    --vl-border: rgba(244, 114, 182, 0.28);
+    --vl-rose: #ff3d81;
+    --vl-pink: #ff85c0;
+    --vl-violet: #a855f7;
+    --vl-emerald: #34d399;
+    --vl-danger: #ef4444;
+    --radius-lg: 22px;
+    --radius-md: 15px;
+    --radius-sm: 11px;
+  }
+
+  * {
+    box-sizing: border-box;
+    -webkit-tap-highlight-color: transparent;
+    user-select: none;
+  }
+
+  input, textarea {
+    user-select: text;
+  }
+
+  html, body {
+    margin: 0;
+    padding: 0;
+    width: 100%;
+    height: 100%;
+    background:
+      radial-gradient(ellipse at 20% 10%, rgba(56, 189, 248, 0.14), transparent 52%),
+      radial-gradient(ellipse at 85% 90%, rgba(168, 85, 247, 0.12), transparent 50%),
+      linear-gradient(160deg, #06090f 0%, #0b111b 55%, #05070c 100%);
+    color: var(--text-main);
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+    overflow: hidden;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+  }
+
+  /* Smart Fridge Brushed-Titanium Portrait Bezel */
+  .fridge-bezel {
+    position: relative;
+    width: min(100vw, 520px);
+    height: min(100vh, 960px);
+    background: linear-gradient(180deg, #0c1320 0%, #070c15 100%);
+    border-radius: 34px;
+    border: 2px solid rgba(148, 197, 235, 0.2);
+    box-shadow:
+      0 28px 80px rgba(0, 0, 0, 0.8),
+      inset 0 1px 0 rgba(255, 255, 255, 0.14),
+      0 0 60px rgba(56, 189, 248, 0.08);
+    overflow: hidden;
+    display: flex;
+    flex-direction: column;
+  }
+
+  /* Full-bleed on native portrait fridge displays & mobile */
+  @media (max-width: 560px), (min-height: 1200px) and (max-aspect-ratio: 3/4) {
+    .fridge-bezel {
+      width: 100vw;
+      height: 100vh;
+      max-width: none;
+      max-height: none;
+      border-radius: 0;
+      border: none;
+    }
+  }
+
+  /* Brushed metal sheen overlay */
+  .fridge-bezel::before {
+    content: "";
+    position: absolute;
+    inset: 0;
+    pointer-events: none;
+    background: repeating-linear-gradient(
+      90deg,
+      rgba(255, 255, 255, 0.012) 0px,
+      rgba(255, 255, 255, 0.012) 1px,
+      transparent 1px,
+      transparent 3px
+    );
+    z-index: 1;
+  }
+
+  .screen {
+    position: absolute;
+    inset: 0;
+    z-index: 2;
+    display: flex;
+    flex-direction: column;
+    transition: opacity 0.55s cubic-bezier(0.22, 1, 0.36, 1),
+                filter 0.55s cubic-bezier(0.22, 1, 0.36, 1),
+                transform 0.55s cubic-bezier(0.22, 1, 0.36, 1);
+  }
+
+  /* =====================================================================
+     CAMOUFLAGE FRONT SCREEN (Samsung Family Hub / LG InstaView)
+     ===================================================================== */
+  #fridgeScreen {
+    background:
+      radial-gradient(circle at 80% 14%, rgba(56, 189, 248, 0.16), transparent 44%),
+      radial-gradient(circle at 18% 72%, rgba(94, 234, 212, 0.09), transparent 45%),
+      linear-gradient(180deg, #0b1422 0%, #070d17 65%, #060a12 100%);
+    padding: 14px 16px 14px;
+    gap: 11px;
+    overflow-y: auto;
+    scrollbar-width: none;
+  }
+  #fridgeScreen::-webkit-scrollbar { display: none; }
+
+  body.vault-open #fridgeScreen {
+    opacity: 0;
+    filter: blur(26px) brightness(1.3);
+    transform: scale(1.04);
+    pointer-events: none;
+  }
+
+  /* Hardware Status Strip */
+  .hw-bar {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    font-size: 11px;
+    letter-spacing: 0.06em;
+    color: var(--text-dim);
+    padding: 2px 4px;
+    flex-shrink: 0;
+  }
+  .hw-brand {
+    display: flex;
+    align-items: center;
+    gap: 7px;
+    font-weight: 700;
+    color: var(--ice-frost);
+  }
+  .hw-dot {
+    width: 7px;
+    height: 7px;
+    border-radius: 50%;
+    background: var(--ice-cyan);
+    box-shadow: 0 0 8px var(--ice-cyan);
+  }
+  .hw-icons {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+  }
+  .snow-trigger {
+    cursor: pointer;
+    padding: 3px 7px;
+    border-radius: 10px;
+    background: rgba(56, 189, 248, 0.1);
+    border: 1px solid rgba(56, 189, 248, 0.25);
+    color: var(--ice-frost);
+    font-size: 12px;
+    transition: transform 0.15s, background 0.2s, box-shadow 0.2s;
+  }
+  .snow-trigger:active {
+    transform: scale(0.9);
+    background: rgba(56, 189, 248, 0.28);
+    box-shadow: 0 0 12px rgba(56, 189, 248, 0.5);
+  }
+
+  /* Digital Clock & Kitchen Ambience */
+  .clock-card {
+    display: flex;
+    align-items: flex-end;
+    justify-content: space-between;
+    padding: 10px 14px;
+    border-radius: var(--radius-lg);
+    background: linear-gradient(135deg, rgba(22, 38, 58, 0.72), rgba(10, 18, 30, 0.85));
+    border: 1px solid var(--border-ice);
+    backdrop-filter: blur(14px);
+    flex-shrink: 0;
+  }
+  .clock-time {
+    font-size: 42px;
+    font-weight: 200;
+    line-height: 1;
+    letter-spacing: -0.02em;
+    font-variant-numeric: tabular-nums;
+    color: #f4fbff;
+    text-shadow: 0 0 24px rgba(56, 189, 248, 0.35);
+  }
+  .clock-sec {
+    font-size: 16px;
+    color: var(--ice-blue);
+    margin-left: 3px;
+    font-weight: 400;
+  }
+  .clock-date {
+    font-size: 12px;
+    color: var(--text-dim);
+    margin-top: 4px;
+  }
+  .kitchen-meta {
+    text-align: right;
+    font-size: 12px;
+    color: var(--ice-frost);
+  }
+  .kitchen-meta .badge {
+    display: inline-block;
+    padding: 3px 8px;
+    border-radius: 999px;
+    background: rgba(94, 234, 212, 0.12);
+    border: 1px solid rgba(94, 234, 212, 0.3);
+    color: var(--ice-cyan);
+    font-size: 10px;
+    font-weight: 700;
+    letter-spacing: 0.05em;
+    margin-bottom: 5px;
+  }
+
+  /* LG InstaView Translucent Glass Door Panel */
+  .instaview-panel {
+    position: relative;
+    border-radius: var(--radius-lg);
+    padding: 12px 14px;
+    min-height: 112px;
+    background:
+      linear-gradient(145deg, rgba(140, 215, 255, 0.09), rgba(12, 22, 36, 0.78)),
+      radial-gradient(circle at 50% 100%, rgba(56, 189, 248, 0.16), transparent 65%);
+    border: 1px solid rgba(186, 230, 253, 0.28);
+    box-shadow: inset 0 1px 16px rgba(186, 230, 253, 0.08);
+    overflow: hidden;
+    cursor: pointer;
+    flex-shrink: 0;
+    transition: border-color 0.25s, box-shadow 0.25s, background 0.3s;
+  }
+  .instaview-panel.lit {
+    border-color: rgba(125, 211, 252, 0.65);
+    box-shadow:
+      inset 0 0 36px rgba(125, 211, 252, 0.22),
+      0 0 24px rgba(56, 189, 248, 0.2);
+  }
+  .instaview-top {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    font-size: 11px;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    color: var(--ice-frost);
+    opacity: 0.9;
+  }
+  .knock-hint {
+    font-size: 10px;
+    padding: 2px 8px;
+    border-radius: 999px;
+    background: rgba(255, 255, 255, 0.07);
+    border: 1px solid rgba(255, 255, 255, 0.12);
+    color: var(--text-dim);
+  }
+  .instaview-shelves {
+    margin-top: 10px;
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 8px;
+    align-items: end;
+    opacity: 0.48;
+    filter: blur(1.4px);
+    transition: opacity 0.35s, filter 0.35s;
+  }
+  .instaview-panel.lit .instaview-shelves {
+    opacity: 0.95;
+    filter: blur(0px);
+  }
+  .shelf-bottle {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 4px;
+    padding: 7px 4px;
+    border-radius: 12px;
+    background: rgba(255, 255, 255, 0.05);
+    border: 1px solid rgba(186, 230, 253, 0.14);
+    font-size: 11px;
+    color: var(--ice-frost);
+  }
+  .shelf-bottle span:first-child { font-size: 20px; }
+  .shelf-bottle small { font-size: 9.5px; color: var(--text-dim); }
+  .knock-ripple {
+    position: absolute;
+    width: 24px;
+    height: 24px;
+    border-radius: 50%;
+    border: 2px solid rgba(125, 211, 252, 0.9);
+    transform: translate(-50%, -50%) scale(0.3);
+    opacity: 1;
+    pointer-events: none;
+    animation: rippleOut 0.6s ease-out forwards;
+  }
+  @keyframes rippleOut {
+    to { transform: translate(-50%, -50%) scale(5.2); opacity: 0; }
+  }
+
+  /* Dual Zone Temp Controls */
+  .temp-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 10px;
+    flex-shrink: 0;
+  }
+  .glass-card {
+    background: var(--bg-panel);
+    border: 1px solid var(--border-ice);
+    border-radius: var(--radius-lg);
+    padding: 12px;
+    backdrop-filter: blur(14px);
+  }
+  .zone-label {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    font-size: 11px;
+    font-weight: 700;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    color: var(--text-dim);
+  }
+  .zone-val {
+    font-size: 32px;
+    font-weight: 300;
+    font-variant-numeric: tabular-nums;
+    margin: 6px 0 8px;
+    letter-spacing: -0.02em;
+    display: flex;
+    align-items: baseline;
+    gap: 2px;
+  }
+  .zone-val.fridge-c { color: #7dd3fc; text-shadow: 0 0 18px rgba(56, 189, 248, 0.4); }
+  .zone-val.freezer-c { color: #a5f3fc; text-shadow: 0 0 18px rgba(94, 234, 212, 0.35); }
+  .zone-val small { font-size: 14px; color: var(--text-dim); }
+  .temp-controls {
+    display: flex;
+    align-items: center;
+    gap: 7px;
+  }
+  .step-btn {
+    width: 30px;
+    height: 30px;
+    border-radius: 10px;
+    border: 1px solid var(--border-ice);
+    background: rgba(56, 189, 248, 0.1);
+    color: var(--text-main);
+    font-size: 16px;
+    font-weight: 600;
+    cursor: pointer;
+    flex-shrink: 0;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+  }
+  .step-btn:active { background: rgba(56, 189, 248, 0.3); transform: scale(0.92); }
+  input[type="range"].ice-slider {
+    -webkit-appearance: none;
+    appearance: none;
+    width: 100%;
+    height: 5px;
+    border-radius: 999px;
+    background: rgba(148, 197, 235, 0.2);
+    outline: none;
+  }
+  input[type="range"].ice-slider::-webkit-slider-thumb {
+    -webkit-appearance: none;
+    width: 16px;
+    height: 16px;
+    border-radius: 50%;
+    background: var(--ice-blue);
+    box-shadow: 0 0 10px rgba(56, 189, 248, 0.8);
+    cursor: pointer;
+  }
+
+  /* Dispenser & Quick Modes */
+  .dispenser-row {
+    display: grid;
+    grid-template-columns: 1fr 1fr 1fr;
+    gap: 8px;
+    margin-top: 8px;
+  }
+  .mode-pill {
+    padding: 9px 6px;
+    border-radius: var(--radius-md);
+    border: 1px solid rgba(148, 197, 235, 0.2);
+    background: rgba(255, 255, 255, 0.03);
+    color: var(--text-dim);
+    font-size: 11px;
+    font-weight: 700;
+    letter-spacing: 0.05em;
+    cursor: pointer;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 3px;
+    transition: all 0.2s;
+  }
+  .mode-pill span:first-child { font-size: 16px; }
+  .mode-pill.active {
+    background: rgba(56, 189, 248, 0.18);
+    border-color: rgba(56, 189, 248, 0.65);
+    color: #fff;
+    box-shadow: 0 0 16px rgba(56, 189, 248, 0.22);
+  }
+  .quick-chips {
+    display: flex;
+    gap: 7px;
+    margin-top: 9px;
+    flex-wrap: wrap;
+  }
+  .chip-btn {
+    flex: 1;
+    min-width: 90px;
+    padding: 7px 10px;
+    border-radius: 11px;
+    border: 1px solid rgba(148, 197, 235, 0.2);
+    background: rgba(255, 255, 255, 0.04);
+    color: var(--ice-frost);
+    font-size: 11px;
+    font-weight: 600;
+    cursor: pointer;
+    text-align: center;
+  }
+  .chip-btn.active {
+    background: rgba(94, 234, 212, 0.16);
+    border-color: rgba(94, 234, 212, 0.55);
+    color: var(--ice-cyan);
+  }
+
+  /* Smart Inventory */
+  .section-hdr {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    font-size: 11px;
+    font-weight: 700;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    color: var(--text-dim);
+    margin-bottom: 8px;
+  }
+  .inv-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 8px;
+  }
+  .inv-item {
+    background: rgba(255, 255, 255, 0.035);
+    border: 1px solid rgba(148, 197, 235, 0.16);
+    border-radius: 13px;
+    padding: 8px 10px;
+    cursor: pointer;
+    transition: border-color 0.2s, transform 0.15s;
+  }
+  .inv-item:active { transform: scale(0.97); }
+  .inv-top {
+    display: flex;
+    justify-content: space-between;
+    font-size: 12px;
+    font-weight: 600;
+    margin-bottom: 6px;
+  }
+  .inv-bar {
+    height: 6px;
+    border-radius: 999px;
+    background: rgba(255, 255, 255, 0.09);
+    overflow: hidden;
+  }
+  .inv-fill {
+    height: 100%;
+    border-radius: 999px;
+    transition: width 0.3s ease;
+  }
+
+  /* Grocery Notes */
+  .notes-form {
+    display: flex;
+    gap: 6px;
+    margin-bottom: 8px;
+  }
+  .notes-input {
+    flex: 1;
+    padding: 8px 11px;
+    border-radius: 11px;
+    border: 1px solid rgba(148, 197, 235, 0.22);
+    background: rgba(4, 10, 18, 0.65);
+    color: var(--text-main);
+    font-size: 12.5px;
+    outline: none;
+  }
+  .notes-input:focus { border-color: var(--ice-blue); }
+  .notes-add {
+    padding: 0 13px;
+    border-radius: 11px;
+    border: 1px solid rgba(56, 189, 248, 0.45);
+    background: rgba(56, 189, 248, 0.18);
+    color: #fff;
+    font-size: 13px;
+    font-weight: 700;
+    cursor: pointer;
+  }
+  .notes-list {
+    display: flex;
+    flex-direction: column;
+    gap: 5px;
+    max-height: 98px;
+    overflow-y: auto;
+  }
+  .note-row {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 6px 9px;
+    border-radius: 10px;
+    background: rgba(255, 255, 255, 0.03);
+    font-size: 12.5px;
+  }
+  .note-row.done .note-text {
+    text-decoration: line-through;
+    opacity: 0.45;
+  }
+  .note-left {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    cursor: pointer;
+    flex: 1;
+  }
+  .note-del {
+    border: none;
+    background: transparent;
+    color: var(--text-dim);
+    cursor: pointer;
+    font-size: 14px;
+    padding: 0 4px;
+  }
+
+  /* Defrost PIN Keypad Modal */
+  .pin-overlay {
+    position: absolute;
+    inset: 0;
+    z-index: 40;
+    background: rgba(5, 10, 18, 0.86);
+    backdrop-filter: blur(18px);
+    display: none;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    padding: 24px;
+  }
+  .pin-overlay.open { display: flex; }
+  .pin-box {
+    width: 100%;
+    max-width: 300px;
+    background: rgba(15, 26, 42, 0.92);
+    border: 1px solid var(--border-ice);
+    border-radius: 24px;
+    padding: 20px;
+    text-align: center;
+    box-shadow: 0 24px 60px rgba(0, 0, 0, 0.6);
+  }
+  .pin-dots {
+    display: flex;
+    justify-content: center;
+    gap: 12px;
+    margin: 14px 0 18px;
+  }
+  .pin-dot {
+    width: 14px;
+    height: 14px;
+    border-radius: 50%;
+    border: 2px solid var(--ice-blue);
+    transition: background 0.15s, transform 0.15s;
+  }
+  .pin-dot.filled {
+    background: var(--ice-cyan);
+    border-color: var(--ice-cyan);
+    transform: scale(1.15);
+    box-shadow: 0 0 10px var(--ice-cyan);
+  }
+  .pin-pad {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 9px;
+  }
+  .pin-key {
+    padding: 13px 0;
+    border-radius: 14px;
+    border: 1px solid rgba(148, 197, 235, 0.22);
+    background: rgba(255, 255, 255, 0.05);
+    color: #fff;
+    font-size: 18px;
+    font-weight: 600;
+    cursor: pointer;
+  }
+  .pin-key:active { background: rgba(56, 189, 248, 0.28); transform: scale(0.95); }
+
+  /* Ice Melt Transition Curtain */
+  .frost-curtain {
+    position: absolute;
+    inset: 0;
+    z-index: 30;
+    pointer-events: none;
+    opacity: 0;
+    background:
+      radial-gradient(circle at 50% 50%, rgba(186, 230, 253, 0.55), rgba(56, 189, 248, 0.22) 45%, rgba(255, 61, 129, 0.15) 100%);
+    backdrop-filter: blur(22px);
+    transition: opacity 0.45s ease;
+  }
+  .frost-curtain.melting { opacity: 1; }
+
+  /* =====================================================================
+     VELVETLOCK STEALTH MESSENGER SCREEN
+     ===================================================================== */
+  #vaultScreen {
+    background:
+      radial-gradient(circle at 18% 8%, rgba(255, 61, 129, 0.18), transparent 46%),
+      radial-gradient(circle at 86% 88%, rgba(168, 85, 247, 0.18), transparent 46%),
+      linear-gradient(180deg, #12071d 0%, #0a0411 100%);
+    opacity: 0;
+    filter: blur(22px);
+    transform: scale(0.96);
+    pointer-events: none;
+  }
+
+  body.vault-open #vaultScreen {
+    opacity: 1;
+    filter: blur(0px);
+    transform: scale(1);
+    pointer-events: auto;
+  }
+
+  .vl-header {
+    padding: 12px 14px 10px;
+    border-bottom: 1px solid var(--vl-border);
+    background: rgba(18, 8, 29, 0.88);
+    backdrop-filter: blur(14px);
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+    flex-shrink: 0;
+  }
+  .vl-title-group {
+    display: flex;
+    flex-direction: column;
+    gap: 2px;
+    min-width: 0;
+  }
+  .vl-brand {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    font-size: 14px;
+    font-weight: 800;
+    letter-spacing: 0.03em;
+    background: linear-gradient(90deg, #ff85c0, #c084fc, #38bdf8);
+    -webkit-background-clip: text;
+    background-clip: text;
+    color: transparent;
+  }
+  .vl-ws-status {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    font-size: 10.5px;
+    color: #c4b5fd;
+    font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+  }
+  .ws-dot {
+    width: 7px;
+    height: 7px;
+    border-radius: 50%;
+    background: #fbbf24;
+  }
+  .ws-dot.live { background: var(--vl-emerald); box-shadow: 0 0 8px var(--vl-emerald); }
+  .ws-dot.err { background: var(--vl-danger); }
+
+  /* Panic Freeze / Hold-to-Wipe Button */
+  .freeze-btn {
+    position: relative;
+    overflow: hidden;
+    padding: 8px 12px;
+    border-radius: 13px;
+    border: 1px solid rgba(56, 189, 248, 0.55);
+    background: linear-gradient(135deg, rgba(14, 116, 144, 0.45), rgba(30, 58, 138, 0.55));
+    color: #e0f2fe;
+    font-size: 11.5px;
+    font-weight: 800;
+    letter-spacing: 0.04em;
+    cursor: pointer;
+    flex-shrink: 0;
+    touch-action: none;
+  }
+  .freeze-btn .wipe-fill {
+    position: absolute;
+    left: 0;
+    top: 0;
+    bottom: 0;
+    width: 0%;
+    background: rgba(239, 68, 68, 0.78);
+    transition: width 0.08s linear;
+    z-index: 0;
+  }
+  .freeze-btn span {
+    position: relative;
+    z-index: 1;
+  }
+
+  /* Quick Toolbar */
+  .vl-toolbar {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    padding: 8px 12px;
+    background: rgba(24, 11, 38, 0.72);
+    border-bottom: 1px solid rgba(168, 85, 247, 0.18);
+    overflow-x: auto;
+    scrollbar-width: none;
+    flex-shrink: 0;
+  }
+  .vl-toolbar::-webkit-scrollbar { display: none; }
+  .vl-pill {
+    padding: 6px 10px;
+    border-radius: 999px;
+    border: 1px solid rgba(192, 132, 252, 0.28);
+    background: rgba(255, 255, 255, 0.04);
+    color: #e9d5ff;
+    font-size: 11px;
+    font-weight: 700;
+    cursor: pointer;
+    white-space: nowrap;
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+  }
+  .vl-pill.active {
+    background: linear-gradient(135deg, rgba(255, 61, 129, 0.3), rgba(168, 85, 247, 0.34));
+    border-color: var(--vl-pink);
+    color: #fff;
+    box-shadow: 0 0 12px rgba(255, 61, 129, 0.28);
+  }
+
+  /* Collapsible Pair / Identity Drawer */
+  .pair-drawer {
+    display: none;
+    padding: 10px 12px;
+    background: rgba(20, 9, 32, 0.94);
+    border-bottom: 1px solid var(--vl-border);
+    gap: 8px;
+    flex-direction: column;
+    flex-shrink: 0;
+  }
+  .pair-drawer.open { display: flex; }
+  .mono-box {
+    font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+    font-size: 10.5px;
+    color: #f5d0fe;
+    background: rgba(0, 0, 0, 0.42);
+    border: 1px solid rgba(168, 85, 247, 0.25);
+    border-radius: 10px;
+    padding: 7px 9px;
+    word-break: break-all;
+  }
+  .pair-actions {
+    display: flex;
+    gap: 6px;
+    flex-wrap: wrap;
+  }
+  .vl-btn {
+    padding: 7px 11px;
+    border-radius: 10px;
+    border: 1px solid rgba(255, 133, 192, 0.42);
+    background: linear-gradient(135deg, rgba(255, 61, 129, 0.26), rgba(168, 85, 247, 0.28));
+    color: #fff;
+    font-size: 11.5px;
+    font-weight: 700;
+    cursor: pointer;
+  }
+  .vl-btn.subtle {
+    border-color: rgba(168, 85, 247, 0.3);
+    background: rgba(255, 255, 255, 0.05);
+    color: #e9d5ff;
+  }
+  .pair-input {
+    width: 100%;
+    padding: 8px 10px;
+    border-radius: 10px;
+    border: 1px solid rgba(192, 132, 252, 0.3);
+    background: rgba(5, 2, 10, 0.72);
+    color: #fff;
+    font-size: 11.5px;
+    font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+    outline: none;
+  }
+  .pair-input:focus { border-color: var(--vl-pink); }
+
+  /* Peer Tabs + SAS Strip */
+  .peer-strip {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    padding: 7px 12px;
+    overflow-x: auto;
+    scrollbar-width: none;
+    background: rgba(15, 7, 25, 0.65);
+    border-bottom: 1px solid rgba(168, 85, 247, 0.14);
+    flex-shrink: 0;
+  }
+  .peer-strip::-webkit-scrollbar { display: none; }
+  .peer-tab {
+    padding: 5px 10px;
+    border-radius: 10px;
+    border: 1px solid rgba(192, 132, 252, 0.22);
+    background: rgba(255, 255, 255, 0.03);
+    color: #d8b4fe;
+    font-size: 11.5px;
+    font-weight: 600;
+    cursor: pointer;
+    white-space: nowrap;
+  }
+  .peer-tab.active {
+    background: rgba(255, 61, 129, 0.22);
+    border-color: var(--vl-pink);
+    color: #fff;
+  }
+  .sas-banner {
+    padding: 6px 12px;
+    background: rgba(12, 6, 22, 0.8);
+    border-bottom: 1px solid rgba(168, 85, 247, 0.16);
+    font-size: 10.5px;
+    color: #c4b5fd;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 8px;
+    flex-shrink: 0;
+  }
+  .sas-emojis {
+    font-size: 13px;
+    letter-spacing: 1px;
+  }
+
+  /* Standalone Notice */
+  .standalone-banner {
+    display: none;
+    margin: 10px 12px 0;
+    padding: 10px 12px;
+    border-radius: 13px;
+    background: rgba(251, 191, 36, 0.12);
+    border: 1px solid rgba(251, 191, 36, 0.4);
+    color: #fef3c7;
+    font-size: 11.5px;
+    line-height: 1.45;
+    flex-shrink: 0;
+  }
+  .standalone-banner.show { display: block; }
+
+  /* Chat Feed */
+  .chat-feed {
+    flex: 1;
+    overflow-y: auto;
+    padding: 12px;
+    display: flex;
+    flex-direction: column;
+    gap: 9px;
+    scrollbar-width: thin;
+    scrollbar-color: rgba(255, 133, 192, 0.3) transparent;
+  }
+  .empty-chat {
+    margin: auto;
+    text-align: center;
+    max-width: 280px;
+    color: #a78bfa;
+    font-size: 12.5px;
+    line-height: 1.55;
+  }
+  .msg-row {
+    display: flex;
+    flex-direction: column;
+    max-width: 84%;
+    transition: opacity 0.45s, transform 0.45s, filter 0.45s;
+  }
+  .msg-row.out { align-self: flex-end; align-items: flex-end; }
+  .msg-row.in  { align-self: flex-start; align-items: flex-start; }
+  .msg-row.burning {
+    opacity: 0;
+    transform: translateY(-10px) scale(0.9);
+    filter: blur(8px) hue-rotate(35deg);
+  }
+  .msg-bubble {
+    padding: 9px 12px;
+    border-radius: 16px;
+    font-size: 13.5px;
+    line-height: 1.45;
+    word-break: break-word;
+    border: 1px solid rgba(255, 255, 255, 0.1);
+  }
+  .msg-row.out .msg-bubble {
+    background: linear-gradient(135deg, rgba(255, 61, 129, 0.32), rgba(168, 85, 247, 0.34));
+    border-color: rgba(255, 133, 192, 0.42);
+    border-bottom-right-radius: 5px;
+  }
+  .msg-row.in .msg-bubble {
+    background: rgba(31, 18, 48, 0.9);
+    border-color: rgba(168, 85, 247, 0.32);
+    border-bottom-left-radius: 5px;
+  }
+  .msg-bubble.sticker-bubble {
+    padding: 6px;
+    background: rgba(18, 9, 30, 0.6);
+  }
+  .msg-meta {
+    margin-top: 3px;
+    font-size: 9.5px;
+    color: #a78bfa;
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+  }
+  .burn-badge {
+    color: #fb923c;
+    font-weight: 700;
+  }
+
+  /* Animated Sticker Drawer */
+  .sticker-drawer {
+    display: none;
+    flex-direction: column;
+    max-height: 235px;
+    background: rgba(18, 8, 30, 0.96);
+    border-top: 1px solid var(--vl-border);
+    flex-shrink: 0;
+  }
+  .sticker-drawer.open { display: flex; }
+  .sticker-packs {
+    display: flex;
+    gap: 6px;
+    padding: 7px 10px;
+    border-bottom: 1px solid rgba(168, 85, 247, 0.16);
+  }
+  .pack-btn {
+    flex: 1;
+    padding: 6px 8px;
+    border-radius: 10px;
+    border: 1px solid rgba(192, 132, 252, 0.2);
+    background: rgba(255, 255, 255, 0.04);
+    color: #e9d5ff;
+    font-size: 11px;
+    font-weight: 700;
+    cursor: pointer;
+  }
+  .pack-btn.active {
+    background: rgba(255, 61, 129, 0.26);
+    border-color: var(--vl-pink);
+    color: #fff;
+  }
+  .sticker-grid {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 8px;
+    padding: 8px 10px 10px;
+    overflow-y: auto;
+  }
+  .sticker-tile {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 3px;
+    padding: 6px 4px;
+    border-radius: 14px;
+    border: 1px solid rgba(168, 85, 247, 0.2);
+    background: rgba(255, 255, 255, 0.03);
+    cursor: pointer;
+    transition: transform 0.15s, border-color 0.2s;
+  }
+  .sticker-tile:active { transform: scale(0.94); border-color: var(--vl-pink); }
+  .sticker-tile small {
+    font-size: 10px;
+    color: #f5d0fe;
+  }
+
+  /* Composer */
+  .vl-composer {
+    padding: 9px 10px 11px;
+    background: rgba(16, 7, 27, 0.94);
+    border-top: 1px solid var(--vl-border);
+    display: flex;
+    align-items: center;
+    gap: 7px;
+    flex-shrink: 0;
+  }
+  .composer-icon {
+    width: 38px;
+    height: 38px;
+    border-radius: 12px;
+    border: 1px solid rgba(192, 132, 252, 0.3);
+    background: rgba(255, 255, 255, 0.05);
+    color: #fff;
+    font-size: 18px;
+    cursor: pointer;
+    flex-shrink: 0;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+  }
+  .composer-icon.active {
+    border-color: var(--vl-pink);
+    background: rgba(255, 61, 129, 0.26);
+  }
+  .msg-input {
+    flex: 1;
+    padding: 10px 12px;
+    border-radius: 14px;
+    border: 1px solid rgba(192, 132, 252, 0.3);
+    background: rgba(6, 2, 12, 0.78);
+    color: #fff;
+    font-size: 13.5px;
+    outline: none;
+  }
+  .msg-input:focus { border-color: var(--vl-pink); }
+  .send-btn {
+    padding: 0 15px;
+    height: 38px;
+    border-radius: 12px;
+    border: none;
+    background: linear-gradient(135deg, #ff3d81, #a855f7);
+    color: #fff;
+    font-size: 12.5px;
+    font-weight: 800;
+    letter-spacing: 0.04em;
+    cursor: pointer;
+    flex-shrink: 0;
+  }
+  .send-btn:active { transform: scale(0.95); }
+
+  /* Toast */
+  .toast {
+    position: absolute;
+    bottom: 66px;
+    left: 50%;
+    transform: translateX(-50%) translateY(16px);
+    z-index: 50;
+    padding: 8px 14px;
+    border-radius: 999px;
+    background: rgba(12, 20, 34, 0.92);
+    border: 1px solid rgba(125, 211, 252, 0.45);
+    color: #fff;
+    font-size: 12px;
+    font-weight: 600;
+    opacity: 0;
+    pointer-events: none;
+    transition: opacity 0.25s, transform 0.25s;
+    white-space: nowrap;
+    max-width: 90%;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+  .toast.show {
+    opacity: 1;
+    transform: translateX(-50%) translateY(0);
+  }
+</style>
+</head>
+<body>
+<div class="fridge-bezel" id="bezel">
+  <div class="frost-curtain" id="frostCurtain"></div>
+
+  <!-- ===================================================================
+       SCREEN 1: SMART FRIDGE CAMOUFLAGE DASHBOARD (DEFAULT)
+       =================================================================== -->
+  <section class="screen" id="fridgeScreen" aria-label="Smart Fridge Dashboard">
+    <div class="hw-bar">
+      <div class="hw-brand">
+        <span class="hw-dot"></span>
+        <span>FROSTBYTE™ FAMILY HUB</span>
+      </div>
+      <div class="hw-icons">
+        <span>FILTER 94%</span>
+        <span>DOOR CLOSED</span>
+        <button class="snow-trigger" id="snowTrigger" title="Cooling Status">❄️</button>
+      </div>
+    </div>
+
+    <!-- Live Clock + Kitchen Telemetry -->
+    <div class="clock-card">
+      <div>
+        <div class="clock-time">
+          <span id="clockHM">12:00</span><span class="clock-sec" id="clockSec">00</span>
+        </div>
+        <div class="clock-date" id="clockDate">Wednesday · Smart ThinQ Active</div>
+      </div>
+      <div class="kitchen-meta">
+        <div class="badge" id="ecoBadge">ECO INVERTER</div>
+        <div>Kitchen 21.5°C</div>
+        <div style="color:var(--text-dim);font-size:11px;">Humidity 44%</div>
+      </div>
+    </div>
+
+    <!-- LG InstaView Translucent Glass Panel (Double-Knock to Unlock!) -->
+    <div class="instaview-panel" id="instaViewPanel" role="button" tabindex="0" aria-label="InstaView Glass Door">
+      <div class="instaview-top">
+        <span>✨ InstaView™ Translucent Glass</span>
+        <span class="knock-hint" id="knockHint">Knock 2× to Peek</span>
+      </div>
+      <div class="instaview-shelves">
+        <div class="shelf-bottle"><span>🥛</span><small id="shelfMilk">Oat 40%</small></div>
+        <div class="shelf-bottle"><span>🍓</span><small id="shelfBerry">Berry 85%</small></div>
+        <div class="shelf-bottle"><span>☕</span><small id="shelfBrew">Brew 60%</small></div>
+        <div class="shelf-bottle"><span>🫧</span><small id="shelfWater">H2O 100%</small></div>
+      </div>
+    </div>
+
+    <!-- Dual-Zone Fridge / Freezer Temperature Controls -->
+    <div class="temp-grid">
+      <div class="glass-card">
+        <div class="zone-label">
+          <span>Fridge</span>
+          <span style="color:var(--ice-blue);">CHILL</span>
+        </div>
+        <div class="zone-val fridge-c"><span id="fridgeTempVal">3.5</span><small>°C</small></div>
+        <div class="temp-controls">
+          <button class="step-btn" id="fridgeDown">−</button>
+          <input type="range" class="ice-slider" id="fridgeSlider" min="1.0" max="7.0" step="0.5" value="3.5">
+          <button class="step-btn" id="fridgeUp">+</button>
+        </div>
+      </div>
+
+      <div class="glass-card">
+        <div class="zone-label">
+          <span>Freezer</span>
+          <span style="color:var(--ice-cyan);">DEEP</span>
+        </div>
+        <div class="zone-val freezer-c"><span id="freezerTempVal">-18.0</span><small>°C</small></div>
+        <div class="temp-controls">
+          <button class="step-btn" id="freezerDown">−</button>
+          <input type="range" class="ice-slider" id="freezerSlider" min="-24.0" max="-14.0" step="0.5" value="-18.0">
+          <button class="step-btn" id="freezerUp">+</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- Water / Ice Dispenser -->
+    <div class="glass-card">
+      <div class="section-hdr">
+        <span>Water &amp; Ice Dispenser</span>
+        <span id="dispenserStatus" style="color:var(--ice-cyan);">READY · CUBED</span>
+      </div>
+      <div class="dispenser-row">
+        <button class="mode-pill active" data-ice="CUBED"><span>🧊</span><span>CUBED</span></button>
+        <button class="mode-pill" data-ice="CRUSHED"><span>❄️</span><span>CRUSHED</span></button>
+        <button class="mode-pill" data-ice="CHILLED"><span>💧</span><span>CHILLED</span></button>
+      </div>
+      <div class="quick-chips">
+        <button class="chip-btn active" id="ecoBtn">🍃 Eco Mode</button>
+        <button class="chip-btn" id="powerCoolBtn">⚡ Power Cool</button>
+        <button class="chip-btn" id="defrostPinBtn">🔧 Defrost PIN</button>
+      </div>
+    </div>
+
+    <!-- Smart Inventory Tracker -->
+    <div class="glass-card">
+      <div class="section-hdr">
+        <span>Smart Inventory</span>
+        <span style="font-weight:400;text-transform:none;">Tap to restock / consume</span>
+      </div>
+      <div class="inv-grid" id="invGrid"></div>
+    </div>
+
+    <!-- Interactive Grocery Notes -->
+    <div class="glass-card" style="flex:1;min-height:140px;display:flex;flex-direction:column;">
+      <div class="section-hdr">
+        <span>Family Grocery Notes</span>
+        <span id="notesCount">3 items</span>
+      </div>
+      <form class="notes-form" id="notesForm">
+        <input class="notes-input" id="noteInput" type="text" placeholder="Add grocery item..." maxlength="60" autocomplete="off">
+        <button class="notes-add" type="submit">+</button>
+      </form>
+      <div class="notes-list" id="notesList"></div>
+    </div>
+  </section>
+
+  <!-- Defrost Maintenance PIN Pad Modal (Secret PIN: 3141) -->
+  <div class="pin-overlay" id="pinOverlay">
+    <div class="pin-box">
+      <div style="font-size:12px;letter-spacing:0.1em;color:var(--ice-frost);font-weight:700;">DEFROST MAINTENANCE PIN</div>
+      <div style="font-size:11px;color:var(--text-dim);margin-top:4px;">Enter 4-digit service code</div>
+      <div class="pin-dots" id="pinDots">
+        <div class="pin-dot"></div><div class="pin-dot"></div><div class="pin-dot"></div><div class="pin-dot"></div>
+      </div>
+      <div class="pin-pad" id="pinPad">
+        <button class="pin-key" data-k="1">1</button>
+        <button class="pin-key" data-k="2">2</button>
+        <button class="pin-key" data-k="3">3</button>
+        <button class="pin-key" data-k="4">4</button>
+        <button class="pin-key" data-k="5">5</button>
+        <button class="pin-key" data-k="6">6</button>
+        <button class="pin-key" data-k="7">7</button>
+        <button class="pin-key" data-k="8">8</button>
+        <button class="pin-key" data-k="9">9</button>
+        <button class="pin-key" data-k="C" style="font-size:13px;color:var(--ice-rose);">CLR</button>
+        <button class="pin-key" data-k="0">0</button>
+        <button class="pin-key" data-k="X" style="font-size:13px;color:var(--text-dim);">EXIT</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ===================================================================
+       SCREEN 2: VELVETLOCK FRIDGE STEALTH E2EE MESSENGER
+       =================================================================== -->
+  <section class="screen" id="vaultScreen" aria-label="VelvetLock Stealth Messenger">
+    <header class="vl-header">
+      <div class="vl-title-group">
+        <div class="vl-brand">🔒 VELVETLOCK · FRIDGE STEALTH</div>
+        <div class="vl-ws-status">
+          <span class="ws-dot" id="wsDot"></span>
+          <span id="wsStatusText">CONNECTING...</span>
+        </div>
+      </div>
+      <button class="freeze-btn" id="freezeBtn" title="Tap: Freeze to 3.5°C | Hold 1.2s: Panic Wipe">
+        <div class="wipe-fill" id="wipeFill"></div>
+        <span id="freezeLabel">❄️ FREEZE</span>
+      </button>
+    </header>
+
+    <!-- Protocol Controls Toolbar -->
+    <div class="vl-toolbar">
+      <button class="vl-pill" id="togglePairBtn">🔑 Pair &amp; Keys</button>
+      <button class="vl-pill" id="onionToggleBtn">🧅 Onion: OFF</button>
+      <button class="vl-pill" id="burnCycleBtn">🔥 Burn: OFF</button>
+      <button class="vl-pill" id="chaffBtn">👻 Chaff</button>
+      <button class="vl-pill" id="rotateIdBtn">↻ New ID</button>
+    </div>
+
+    <!-- Quick Pair / Key Bundle Drawer -->
+    <div class="pair-drawer" id="pairDrawer">
+      <div style="display:flex;justify-content:space-between;align-items:center;font-size:11px;color:#f5d0fe;font-weight:700;">
+        <span>THIS FRIDGE IDENTITY (VL1 X25519)</span>
+        <span id="relayInfoBadge" style="color:var(--vl-emerald);font-weight:600;"></span>
+      </div>
+      <div class="mono-box" id="myBundlePreview">Generating X25519 keys...</div>
+      <div class="pair-actions">
+        <button class="vl-btn" id="copyBundleBtn">📋 Copy Key Bundle</button>
+        <button class="vl-btn subtle" id="copyMailboxBtn">📬 Copy Mailbox ID</button>
+      </div>
+      <input class="pair-input" id="pairPeerInput" placeholder="Paste peer Key Bundle JSON, Mailbox ID (64 hex), or IK:SPK...">
+      <div style="display:flex;gap:6px;">
+        <input class="pair-input" id="pairLabelInput" placeholder="Contact nickname (optional)" style="flex:1;">
+        <input class="pair-input" id="pairPskInput" placeholder="PQ-PSK hex (optional)" style="flex:1;">
+        <button class="vl-btn" id="pairAddBtn">Pair</button>
+      </div>
+    </div>
+
+    <!-- Peer Tabs -->
+    <div class="peer-strip" id="peerStrip">
+      <span style="font-size:11px;color:#a78bfa;">No peers paired — tap "🔑 Pair &amp; Keys"</span>
+    </div>
+
+    <!-- Safety Number + Ratchet Telemetry -->
+    <div class="sas-banner" id="sasBanner" style="display:none;">
+      <div style="min-width:0;">
+        <div class="sas-emojis" id="sasEmojis"></div>
+        <div id="sasDigits" style="font-family:monospace;font-size:9.5px;opacity:0.8;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;"></div>
+      </div>
+      <div id="ratchetStats" style="text-align:right;font-family:monospace;font-size:10px;color:#38bdf8;white-space:nowrap;"></div>
+    </div>
+
+    <!-- Standalone Fallback Notice -->
+    <div class="standalone-banner" id="standaloneBanner">
+      ⚠️ <strong>Standalone Mode:</strong> Could not load <code>/crypto.js</code> and <code>/stickers.js</code> from the Rust Blind Relay.
+      Serve this Smart Fridge UI via the VelvetLock Relay at <code>http://localhost:8080/fridge</code> to enable live WebSocket E2EE chat, Double Ratchet, Onion Routing, and animated stickers!
+    </div>
+
+    <!-- Chat Feed -->
+    <div class="chat-feed" id="chatFeed">
+      <div class="empty-chat">
+        <div style="font-size:32px;margin-bottom:8px;">🧊🔒</div>
+        <strong>VelvetLock Fridge Vault Ready</strong><br>
+        Tap <strong>🔑 Pair &amp; Keys</strong> to copy your Fridge Key Bundle or paste a Mailbox ID from the Web PWA, Rust CLI, C++, C99, or 2006 BlackBerry!
+      </div>
+    </div>
+
+    <!-- Animated Sticker Drawer -->
+    <div class="sticker-drawer" id="stickerDrawer">
+      <div class="sticker-packs" id="stickerPacks"></div>
+      <div class="sticker-grid" id="stickerGrid"></div>
+    </div>
+
+    <!-- Message Composer -->
+    <form class="vl-composer" id="chatForm">
+      <button type="button" class="composer-icon" id="stickerToggleBtn" title="Animated Stickers">🐱</button>
+      <input class="msg-input" id="msgInput" type="text" placeholder="Encrypted message from 3.5°C..." autocomplete="off">
+      <button type="submit" class="send-btn">SEND</button>
+    </form>
+  </section>
+
+  <div class="toast" id="toast"></div>
+</div>
+
+<script type="module">
+// ===========================================================================
+// VelvetLock Smart Fridge Portrait Touchscreen App
+// Camouflage Family Hub + InstaView Double-Knock / Defrost PIN 3141 Unlock
+// Live E2EE via /crypto.js & /stickers.js over ws://${location.host}/ws
+// ===========================================================================
+
+const $ = (id) => document.getElementById(id);
+
+let toastTimer = null;
+function showToast(msg) {
+  const el = $('toast');
+  el.textContent = msg;
+  el.classList.add('show');
+  clearTimeout(toastTimer);
+  toastTimer = setTimeout(() => el.classList.remove('show'), 2400);
+}
+
+function escapeHtml(str) {
+  return String(str ?? '')
+    .replace(/&/g, '&amp;')
+    .replace(/</g, '&lt;')
+    .replace(/>/g, '&gt;')
+    .replace(/"/g, '&quot;')
+    .replace(/'/g, '&#39;');
+}
+
+// ===========================================================================
+// PART A: SMART FRIDGE CAMOUFLAGE DASHBOARD (Works 100% Standalone Too!)
+// ===========================================================================
+
+function updateClock() {
+  const now = new Date();
+  const hh = String(now.getHours()).padStart(2, '0');
+  const mm = String(now.getMinutes()).padStart(2, '0');
+  const ss = String(now.getSeconds()).padStart(2, '0');
+  $('clockHM').textContent = `${hh}:${mm}`;
+  $('clockSec').textContent = ss;
+  const days = ['Sunday', 'Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday'];
+  const months = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
+  $('clockDate').textContent = `${days[now.getDay()]}, ${months[now.getMonth()]} ${now.getDate()} · Smart ThinQ Active`;
+}
+updateClock();
+setInterval(updateClock, 1000);
+
+// Temperature Sliders
+const fridgeSlider = $('fridgeSlider');
+const freezerSlider = $('freezerSlider');
+let fridgeTemp = 3.5;
+let freezerTemp = -18.0;
+
+function renderTemps() {
+  $('fridgeTempVal').textContent = fridgeTemp.toFixed(1);
+  $('freezerTempVal').textContent = freezerTemp.toFixed(1);
+  fridgeSlider.value = String(fridgeTemp);
+  freezerSlider.value = String(freezerTemp);
+}
+
+fridgeSlider.addEventListener('input', () => {
+  fridgeTemp = parseFloat(fridgeSlider.value);
+  renderTemps();
+});
+freezerSlider.addEventListener('input', () => {
+  freezerTemp = parseFloat(freezerSlider.value);
+  renderTemps();
+});
+$('fridgeDown').addEventListener('click', () => {
+  fridgeTemp = Math.max(1.0, +(fridgeTemp - 0.5).toFixed(1));
+  renderTemps();
+});
+$('fridgeUp').addEventListener('click', () => {
+  fridgeTemp = Math.min(7.0, +(fridgeTemp + 0.5).toFixed(1));
+  renderTemps();
+});
+$('freezerDown').addEventListener('click', () => {
+  freezerTemp = Math.max(-24.0, +(freezerTemp - 0.5).toFixed(1));
+  renderTemps();
+});
+$('freezerUp').addEventListener('click', () => {
+  freezerTemp = Math.min(-14.0, +(freezerTemp + 0.5).toFixed(1));
+  renderTemps();
+});
+
+// Ice & Water Dispenser
+let iceMode = 'CUBED';
+document.querySelectorAll('.mode-pill[data-ice]').forEach((btn) => {
+  btn.addEventListener('click', () => {
+    iceMode = btn.dataset.ice;
+    document.querySelectorAll('.mode-pill[data-ice]').forEach((b) => b.classList.toggle('active', b === btn));
+    $('dispenserStatus').textContent = `READY · ${iceMode}`;
+    showToast(`Dispenser set to ${iceMode}`);
+  });
+});
+
+$('ecoBtn').addEventListener('click', () => {
+  const active = $('ecoBtn').classList.toggle('active');
+  $('ecoBadge').textContent = active ? 'ECO INVERTER' : 'STANDARD COOL';
+});
+$('powerCoolBtn').addEventListener('click', () => {
+  const active = $('powerCoolBtn').classList.toggle('active');
+  if (active) {
+    fridgeTemp = 1.5;
+    renderTemps();
+    showToast('⚡ Power Cool boosted to 1.5°C');
+  } else {
+    fridgeTemp = 3.5;
+    renderTemps();
+  }
+});
+
+// Smart Inventory Tracker
+const inventory = [
+  { id: 'milk',  icon: '🥛', name: 'Oat Milk',        pct: 40,  color: '#fbbf24', shelfId: 'shelfMilk',  short: 'Oat' },
+  { id: 'berry', icon: '🍓', name: 'Strawberries',    pct: 85,  color: '#fb7185', shelfId: 'shelfBerry', short: 'Berry' },
+  { id: 'brew',  icon: '☕', name: 'Cold Brew',       pct: 60,  color: '#f59e0b', shelfId: 'shelfBrew',  short: 'Brew' },
+  { id: 'water', icon: '🫧', name: 'Sparkling Water', pct: 100, color: '#38bdf8', shelfId: 'shelfWater', short: 'H2O' },
+];
+
+function renderInventory() {
+  const grid = $('invGrid');
+  grid.innerHTML = inventory.map((item) => `
+    <div class="inv-item" data-inv="${item.id}">
+      <div class="inv-top">
+        <span>${item.icon} ${escapeHtml(item.name)}</span>
+        <span style="color:${item.color};font-variant-numeric:tabular-nums;">${item.pct}%</span>
+      </div>
+      <div class="inv-bar">
+        <div class="inv-fill" style="width:${item.pct}%;background:${item.color};"></div>
+      </div>
+    </div>
+  `).join('');
+
+  for (const item of inventory) {
+    const shelf = $(item.shelfId);
+    if (shelf) shelf.textContent = `${item.short} ${item.pct}%`;
+  }
+
+  grid.querySelectorAll('.inv-item').forEach((card) => {
+    card.addEventListener('click', () => {
+      const it = inventory.find((x) => x.id === card.dataset.inv);
+      if (!it) return;
+      it.pct = it.pct <= 20 ? 100 : it.pct - 20;
+      renderInventory();
+      showToast(`${it.name}: ${it.pct}%`);
+    });
+  });
+}
+renderInventory();
+
+// Interactive Grocery Notes
+const NOTES_STORAGE_KEY = 'frostbyte_grocery_notes_v1';
+let groceryNotes = [
+  { text: 'Organic Oat Milk (Barista)', done: false },
+  { text: 'Fresh Strawberries 500g', done: false },
+  { text: 'Sparkling Mineral Water', done: true },
+];
+try {
+  const saved = JSON.parse(localStorage.getItem(NOTES_STORAGE_KEY) || 'null');
+  if (Array.isArray(saved) && saved.length) groceryNotes = saved;
+} catch { /* ignore storage errors */ }
+
+function saveNotes() {
+  try { localStorage.setItem(NOTES_STORAGE_KEY, JSON.stringify(groceryNotes)); } catch { /* ignore */ }
+}
+
+function renderNotes() {
+  const list = $('notesList');
+  $('notesCount').textContent = `${groceryNotes.filter((n) => !n.done).length} active`;
+  list.innerHTML = groceryNotes.map((n, idx) => `
+    <div class="note-row ${n.done ? 'done' : ''}">
+      <div class="note-left" data-toggle="${idx}">
+        <span>${n.done ? '☑' : '☐'}</span>
+        <span class="note-text">${escapeHtml(n.text)}</span>
+      </div>
+      <button class="note-del" data-del="${idx}" title="Remove">×</button>
+    </div>
+  `).join('');
+
+  list.querySelectorAll('[data-toggle]').forEach((el) => {
+    el.addEventListener('click', () => {
+      const idx = Number(el.dataset.toggle);
+      if (groceryNotes[idx]) {
+        groceryNotes[idx].done = !groceryNotes[idx].done;
+        saveNotes();
+        renderNotes();
+      }
+    });
+  });
+  list.querySelectorAll('[data-del]').forEach((el) => {
+    el.addEventListener('click', () => {
+      groceryNotes.splice(Number(el.dataset.del), 1);
+      saveNotes();
+      renderNotes();
+    });
+  });
+}
+renderNotes();
+
+$('notesForm').addEventListener('submit', (e) => {
+  e.preventDefault();
+  const val = $('noteInput').value.trim();
+  if (!val) return;
+  groceryNotes.unshift({ text: val, done: false });
+  $('noteInput').value = '';
+  saveNotes();
+  renderNotes();
+});
+
+// ===========================================================================
+// PART B: SECRET UNLOCK MECHANISMS (InstaView 2× Knock, Snowflake 3×, PIN 3141)
+// ===========================================================================
+
+let vaultOpen = false;
+function unlockVault(reason) {
+  if (vaultOpen) return;
+  vaultOpen = true;
+  $('pinOverlay').classList.remove('open');
+  const curtain = $('frostCurtain');
+  curtain.classList.add('melting');
+  setTimeout(() => {
+    document.body.classList.add('vault-open');
+    curtain.classList.remove('melting');
+    showToast(`🧊 Ice melted (${reason}) · VelvetLock Unlocked`);
+  }, 190);
+}
+
+function lockToFridge(wiped = false) {
+  vaultOpen = false;
+  document.body.classList.remove('vault-open');
+  $('stickerDrawer').classList.remove('open');
+  $('pairDrawer').classList.remove('open');
+  fridgeTemp = 3.5;
+  freezerTemp = -18.0;
+  renderTemps();
+  if (wiped) {
+    showToast('❄️ PANIC WIPE COMPLETE · Keys zeroized');
+  }
+}
+
+// 1. InstaView Double-Knock
+let lastKnockTs = 0;
+let lightOffTimer = null;
+const instaPanel = $('instaViewPanel');
+instaPanel.addEventListener('pointerdown', (e) => {
+  const rect = instaPanel.getBoundingClientRect();
+  const rip = document.createElement('span');
+  rip.className = 'knock-ripple';
+  rip.style.left = `${e.clientX - rect.left}px`;
+  rip.style.top = `${e.clientY - rect.top}px`;
+  instaPanel.appendChild(rip);
+  setTimeout(() => rip.remove(), 650);
+
+  const now = Date.now();
+  if (now - lastKnockTs < 520) {
+    lastKnockTs = 0;
+    instaPanel.classList.add('lit');
+    unlockVault('InstaView 2× Knock');
+    return;
+  }
+  lastKnockTs = now;
+  instaPanel.classList.add('lit');
+  $('knockHint').textContent = 'Knock again...';
+  clearTimeout(lightOffTimer);
+  lightOffTimer = setTimeout(() => {
+    instaPanel.classList.remove('lit');
+    $('knockHint').textContent = 'Knock 2× to Peek';
+  }, 2400);
+});
+
+// 2. Snowflake 3× Tap
+let snowTaps = [];
+$('snowTrigger').addEventListener('click', () => {
+  const now = Date.now();
+  snowTaps = snowTaps.filter((t) => now - t < 1500);
+  snowTaps.push(now);
+  if (snowTaps.length >= 3) {
+    snowTaps = [];
+    unlockVault('Snowflake 3×');
+  }
+});
+
+// 3. Defrost Maintenance PIN Keypad (3141)
+let pinBuf = '';
+function renderPinDots() {
+  const dots = $('pinDots').children;
+  for (let i = 0; i < 4; i++) {
+    dots[i].classList.toggle('filled', i < pinBuf.length);
+  }
+}
+
+$('defrostPinBtn').addEventListener('click', () => {
+  pinBuf = '';
+  renderPinDots();
+  $('pinOverlay').classList.add('open');
+});
+
+$('pinPad').addEventListener('click', (e) => {
+  const btn = e.target.closest('[data-k]');
+  if (!btn) return;
+  const k = btn.dataset.k;
+  if (k === 'X') {
+    $('pinOverlay').classList.remove('open');
+    pinBuf = '';
+    renderPinDots();
+    return;
+  }
+  if (k === 'C') {
+    pinBuf = '';
+    renderPinDots();
+    return;
+  }
+  if (pinBuf.length < 4) {
+    pinBuf += k;
+    renderPinDots();
+  }
+  if (pinBuf.length === 4) {
+    if (pinBuf === '3141') {
+      pinBuf = '';
+      renderPinDots();
+      unlockVault('Defrost PIN 3141');
+    } else {
+      showToast('Defrost schedule updated · Fridge stays 3.5°C');
+      setTimeout(() => {
+        pinBuf = '';
+        renderPinDots();
+        $('pinOverlay').classList.remove('open');
+      }, 280);
+    }
+  }
+});
+
+// Keyboard shortcut: typing 3141 while on fridge screen unlocks too
+let keyBuf = '';
+window.addEventListener('keydown', (e) => {
+  if (vaultOpen) return;
+  if (document.activeElement && ['INPUT', 'TEXTAREA'].includes(document.activeElement.tagName)) return;
+  if (/^[0-9]$/.test(e.key)) {
+    keyBuf = (keyBuf + e.key).slice(-4);
+    if (keyBuf === '3141') {
+      keyBuf = '';
+      unlockVault('PIN 3141');
+    }
+  }
+});
+
+// ===========================================================================
+// PART C: VELVETLOCK LIVE E2EE MESSENGER ENGINE (/crypto.js + /stickers.js)
+// ===========================================================================
+
+let vl = null;
+let stk = null;
+let cryptoReady = false;
+
+const SESSION_ID_KEY = 'vl_fridge_identity_v1';
+let identity = null;       // { ik: {priv, pub}, spk: {priv, pub}, mailbox: Uint8Array, mailboxHex: string }
+let ws = null;
+let wsConnected = false;
+let reconnectTimer = null;
+let pingTimer = null;
+let relayPub = null;       // Uint8Array(32)
+let relayStats = { active: 0, queued: 0 };
+let onionEnabled = false;
+const BURN_OPTIONS = [0, 10, 30, 60];
+let burnIdx = 0;
+
+// Peer store: Map<ikPubHex, { ikPub, spkPub, ikHex, mailboxHex, label, psk, session, messages: [] }>
+const peers = new Map();
+let activePeerHex = null;
+let pendingBundleFetch = null;
+let currentStickerPack = 'cute';
+
+async function loadModules() {
+  const cryptoCandidates = ['/crypto.js', '../web/crypto.js'];
+  const stickerCandidates = ['/stickers.js', '../web/stickers.js'];
+  for (const url of cryptoCandidates) {
+    try {
+      vl = await import(url);
+      break;
+    } catch { /* try next */ }
+  }
+  for (const url of stickerCandidates) {
+    try {
+      stk = await import(url);
+      break;
+    } catch { /* try next */ }
+  }
+  return Boolean(vl && stk);
+}
+
+function initOrRestoreIdentity(forceNew = false) {
+  if (!vl) return;
+  if (!forceNew) {
+    try {
+      const saved = JSON.parse(sessionStorage.getItem(SESSION_ID_KEY) || 'null');
+      if (saved && saved.ikPriv && saved.spkPriv) {
+        const ikPriv = vl.fromHex(saved.ikPriv);
+        const spkPriv = vl.fromHex(saved.spkPriv);
+        const ikPub = vl.x25519PublicKey(ikPriv);
+        const spkPub = vl.x25519PublicKey(spkPriv);
+        const mb = vl.mailboxId(ikPub);
+        identity = {
+          ik: { priv: ikPriv, pub: ikPub },
+          spk: { priv: spkPriv, pub: spkPub },
+          mailbox: mb,
+          mailboxHex: vl.toHex(mb),
+        };
+        updateBundleUI();
+        return;
+      }
+    } catch { /* generate fresh */ }
+  }
+  const ik = vl.generateKeyPair();
+  const spk = vl.generateKeyPair();
+  const mb = vl.mailboxId(ik.pub);
+  identity = { ik, spk, mailbox: mb, mailboxHex: vl.toHex(mb) };
+  try {
+    sessionStorage.setItem(SESSION_ID_KEY, JSON.stringify({
+      ikPriv: vl.toHex(ik.priv),
+      spkPriv: vl.toHex(spk.priv),
+    }));
+  } catch { /* ignore */ }
+  updateBundleUI();
+}
+
+function getMyBundleJson() {
+  if (!identity || !vl) return '';
+  return JSON.stringify({
+    v: 1,
+    name: 'Smart Fridge 3.5°C',
+    ik: vl.toHex(identity.ik.pub),
+    spk: vl.toHex(identity.spk.pub),
+    mailbox: identity.mailboxHex,
+  });
+}
+
+function updateBundleUI() {
+  if (!identity || !vl) return;
+  const ikHex = vl.toHex(identity.ik.pub);
+  const spkHex = vl.toHex(identity.spk.pub);
+  $('myBundlePreview').innerHTML =
+    `<strong>MB:</strong> ${identity.mailboxHex.slice(0, 24)}…<br>` +
+    `<strong>IK:</strong> ${ikHex.slice(0, 24)}… &nbsp;<strong>SPK:</strong> ${spkHex.slice(0, 16)}…`;
+}
+
+function setWsState(mode, text) {
+  const dot = $('wsDot');
+  dot.classList.remove('live', 'err');
+  if (mode === 'live') dot.classList.add('live');
+  else if (mode === 'err') dot.classList.add('err');
+  $('wsStatusText').textContent = text;
+}
+
+function connectRelay() {
+  if (!cryptoReady || !identity) return;
+  clearTimeout(reconnectTimer);
+  clearInterval(pingTimer);
+  if (ws) {
+    try { ws.onclose = null; ws.close(); } catch { /* ignore */ }
+    ws = null;
+  }
+
+  const proto = location.protocol === 'https:' ? 'wss:' : 'ws:';
+  const host = location.host || 'localhost:8080';
+  const wsUrl = `${proto}//${host}/ws`;
+  setWsState('warn', `LINKING ${host}...`);
+
+  try {
+    ws = new WebSocket(wsUrl);
+  } catch {
+    setWsState('err', 'WS UNAVAILABLE');
+    return;
+  }
+  ws.binaryType = 'arraybuffer';
+
+  ws.onopen = () => {
+    wsConnected = true;
+    setWsState('live', `E2EE LIVE · ${host}`);
+    // Register mailbox, publish bundle, and request relay pubkey for Onion routing
+    ws.send(vl.encodeRegister(identity.mailbox));
+    ws.send(vl.encodePublishBundle(identity.mailbox, identity.ik.pub, identity.spk.pub));
+    ws.send(vl.encodeRelayInfoReq());
+
+    pingTimer = setInterval(() => {
+      if (ws && ws.readyState === WebSocket.OPEN) {
+        ws.send(vl.encodePing(BigInt(Date.now())));
+      }
+    }, 25000);
+  };
+
+  ws.onmessage = (ev) => {
+    if (!(ev.data instanceof ArrayBuffer)) return;
+    try {
+      handleRelayFrame(new Uint8Array(ev.data));
+    } catch (err) {
+      console.warn('[Fridge VL1 frame error]', err);
+    }
+  };
+
+  ws.onerror = () => {
+    setWsState('err', 'RELAY ERROR');
+  };
+
+  ws.onclose = () => {
+    wsConnected = false;
+    clearInterval(pingTimer);
+    if (identity) {
+      setWsState('warn', 'RECONNECTING...');
+      reconnectTimer = setTimeout(connectRelay, 2500);
+    }
+  };
+}
+
+function handleRelayFrame(raw) {
+  const frame = vl.decodeFrame(raw);
+
+  if (frame.name === 'RELAY_INFO_RESP') {
+    relayPub = new Uint8Array(frame.relayPub);
+    relayStats = { active: frame.activeMailboxes, queued: frame.queuedBlobs };
+    $('relayInfoBadge').textContent = `Relay ${vl.toHex(relayPub).slice(0, 10)}… · ${relayStats.active} online`;
+    return;
+  }
+
+  if (frame.name === 'BUNDLE_RESP') {
+    if (!pendingBundleFetch) return;
+    const req = pendingBundleFetch;
+    pendingBundleFetch = null;
+    if (!frame.found || !frame.ikPub) {
+      showToast('Mailbox bundle not found on relay');
+      return;
+    }
+    const peer = upsertPeer(frame.ikPub, frame.spkPub || frame.ikPub, req.label, req.psk);
+    selectPeer(peer.ikHex);
+    $('pairDrawer').classList.remove('open');
+    showToast(`Paired with ${peer.label} via relay bundle!`);
+    return;
+  }
+
+  if (frame.name === 'DELIVER') {
+    if (ws && ws.readyState === WebSocket.OPEN) {
+      ws.send(vl.encodeAck(frame.msgId, 0));
+    }
+    handleIncomingBlob(frame.blob, frame.timestampMs);
+  }
+}
+
+function upsertPeer(ikPub, spkPub, label = '', psk = null) {
+  const ikHex = vl.toHex(ikPub);
+  let peer = peers.get(ikHex);
+  if (!peer) {
+    const mb = vl.mailboxId(ikPub);
+    peer = {
+      ikPub: new Uint8Array(ikPub),
+      spkPub: new Uint8Array(spkPub || ikPub),
+      ikHex,
+      mailbox: mb,
+      mailboxHex: vl.toHex(mb),
+      label: label || `Peer ${ikHex.slice(0, 6)}`,
+      psk: psk ? new Uint8Array(psk) : null,
+      session: null,
+      messages: [],
+    };
+    peers.set(ikHex, peer);
+  } else {
+    if (label) peer.label = label;
+    if (spkPub) peer.spkPub = new Uint8Array(spkPub);
+    if (psk) peer.psk = new Uint8Array(psk);
+  }
+  renderPeers();
+  return peer;
+}
+
+function handleIncomingBlob(blob, tsMs) {
+  let env;
+  try {
+    env = vl.unsealEnvelope({
+      recipientIkPriv: identity.ik.priv,
+      recipientIkPub: identity.ik.pub,
+      sealedBlob: blob,
+    });
+  } catch (err) {
+    console.warn('Unseal failed:', err);
+    return;
+  }
+
+  // Silently discard cover traffic chaff
+  if (env.flags & vl.FLAG_CHAFF) {
+    return;
+  }
+
+  const senderIk = new Uint8Array(env.senderIkPub);
+  const senderHex = vl.toHex(senderIk);
+  const peer = upsertPeer(senderIk, senderIk, '');
+
+  let plainBytes = null;
+  if (peer.session) {
+    try {
+      plainBytes = peer.session.decrypt(env.payload);
+    } catch {
+      plainBytes = null;
+    }
+  }
+
+  if (!plainBytes && (env.flags & vl.FLAG_X3DH_INIT)) {
+    try {
+      const peerEkPub = env.payload.subarray(0, 32);
+      const sess = vl.RatchetSession.initResponder({
+        myIkPriv: identity.ik.priv,
+        mySpkPriv: identity.spk.priv,
+        mySpkPub: identity.spk.pub,
+        peerIkPub: senderIk,
+        peerEkPub,
+        psk: peer.psk,
+      });
+      plainBytes = sess.decrypt(env.payload);
+      peer.session = sess;
+    } catch (err) {
+      console.warn('X3DH responder decrypt failed:', err);
+      return;
+    }
+  }
+
+  if (!plainBytes) {
+    showToast('⚠️ Undecryptable ratchet packet');
+    return;
+  }
+
+  const text = vl.utf8Decode(plainBytes);
+  let msgObj;
+  try {
+    msgObj = JSON.parse(text);
+  } catch {
+    msgObj = { id: `m_${Date.now()}`, t: 'text', ts: tsMs || Date.now(), body: text, burn: 0 };
+  }
+
+  const item = {
+    uid: `in_${Date.now()}_${Math.random().toString(36).slice(2, 7)}`,
+    dir: 'in',
+    payload: msgObj,
+    ts: msgObj.ts || tsMs || Date.now(),
+    bucket: peer.session?.lastBucketSize || 256,
+    onion: false,
+    burnAt: msgObj.burn > 0 ? Date.now() + Number(msgObj.burn) * 1000 : 0,
+  };
+  peer.messages.push(item);
+
+  if (!activePeerHex) {
+    activePeerHex = senderHex;
+  }
+  renderPeers();
+  if (activePeerHex === senderHex) {
+    renderChat();
+    renderSas();
+  }
+  if (!vaultOpen) {
+    // Subtle stealth indicator on fridge clock dot only — no plaintext leak!
+    $('ecoBadge').textContent = 'ECO INVERTER ·';
+  }
+}
+
+function sendPayload(payloadObj) {
+  if (!cryptoReady || !identity) {
+    showToast('Relay crypto module not loaded');
+    return;
+  }
+  const peer = peers.get(activePeerHex);
+  if (!peer) {
+    $('pairDrawer').classList.add('open');
+    showToast('Pair a contact first!');
+    return;
+  }
+  if (!ws || ws.readyState !== WebSocket.OPEN) {
+    showToast('Relay WebSocket offline — reconnecting...');
+    connectRelay();
+    return;
+  }
+
+  if (!peer.session) {
+    peer.session = vl.RatchetSession.initInitiator({
+      myIkPriv: identity.ik.priv,
+      peerIkPub: peer.ikPub,
+      peerSpkPub: peer.spkPub,
+      psk: peer.psk,
+    });
+  }
+
+  const flags = peer.session.hasReceivedReply ? 0x00 : vl.FLAG_X3DH_INIT;
+  const plainBytes = vl.utf8Encode(JSON.stringify(payloadObj));
+  const ratchetMsg = peer.session.encrypt(plainBytes);
+  const sealedBlob = vl.sealEnvelope({
+    senderIkPub: identity.ik.pub,
+    recipientIkPub: peer.ikPub,
+    flags,
+    ratchetMsg,
+  });
+
+  let usedOnion = false;
+  if (onionEnabled && relayPub) {
+    const onionBlob = vl.onionWrap({
+      relayPub,
+      destMailbox: peer.mailbox,
+      innerBlob: sealedBlob,
+    });
+    ws.send(vl.encodeOnionSend(onionBlob));
+    usedOnion = true;
+  } else {
+    ws.send(vl.encodeSend(peer.mailbox, 3600, sealedBlob));
+  }
+
+  peer.messages.push({
+    uid: `out_${Date.now()}_${Math.random().toString(36).slice(2, 7)}`,
+    dir: 'out',
+    payload: payloadObj,
+    ts: payloadObj.ts,
+    bucket: peer.session.lastBucketSize || 256,
+    onion: usedOnion,
+    burnAt: payloadObj.burn > 0 ? Date.now() + Number(payloadObj.burn) * 1000 : 0,
+  });
+
+  renderChat();
+  renderSas();
+}
+
+function selectPeer(ikHex) {
+  activePeerHex = ikHex;
+  renderPeers();
+  renderSas();
+  renderChat();
+}
+
+function renderPeers() {
+  const strip = $('peerStrip');
+  if (peers.size === 0) {
+    strip.innerHTML = '<span style="font-size:11px;color:#a78bfa;">No peers paired — tap "🔑 Pair &amp; Keys"</span>';
+    return;
+  }
+  strip.innerHTML = '';
+  for (const [hex, peer] of peers.entries()) {
+    const btn = document.createElement('button');
+    btn.className = `peer-tab${hex === activePeerHex ? ' active' : ''}`;
+    btn.textContent = `${peer.label} (${peer.messages.length})`;
+    btn.addEventListener('click', () => selectPeer(hex));
+    strip.appendChild(btn);
+  }
+}
+
+function renderSas() {
+  const banner = $('sasBanner');
+  const peer = peers.get(activePeerHex);
+  if (!peer || !identity || !vl) {
+    banner.style.display = 'none';
+    return;
+  }
+  banner.style.display = 'flex';
+  const sas = vl.safetyNumber(identity.ik.pub, peer.ikPub);
+  $('sasEmojis').textContent = sas.emojis.join(' ');
+  $('sasDigits').textContent = sas.numeric;
+  const s = peer.session;
+  $('ratchetStats').innerHTML = s
+    ? `DR ↑${s.Ns} ↓${s.Nr}<br>${s.lastBucketSize || 256}B${s.pqPskActive ? ' · PQ' : ''}`
+    : 'X3DH Ready';
+}
+
+function renderChat() {
+  const feed = $('chatFeed');
+  const peer = peers.get(activePeerHex);
+  if (!peer || peer.messages.length === 0) {
+    feed.innerHTML = `
+      <div class="empty-chat">
+        <div style="font-size:32px;margin-bottom:8px;">🧊🔒</div>
+        <strong>${peer ? escapeHtml(peer.label) : 'VelvetLock Fridge Vault Ready'}</strong><br>
+        ${peer
+          ? 'End-to-end encrypted with X25519 + Double Ratchet + Sealed Sender. Send a text or animated sticker!'
+          : 'Tap <strong>🔑 Pair &amp; Keys</strong> to copy your Fridge Key Bundle or paste a peer Mailbox ID / Bundle.'}
+      </div>`;
+    return;
+  }
+
+  feed.innerHTML = '';
+  const now = Date.now();
+  for (const m of peer.messages) {
+    const row = document.createElement('div');
+    row.className = `msg-row ${m.dir}`;
+    row.dataset.uid = m.uid;
+
+    const bubble = document.createElement('div');
+    const p = m.payload || {};
+    if ((p.t === 'sticker' || p.t === 'custom_sticker') && stk && p.sticker) {
+      bubble.className = 'msg-bubble sticker-bubble';
+      bubble.innerHTML = stk.renderStickerSVG(p.sticker, 126);
+    } else {
+      bubble.className = 'msg-bubble';
+      bubble.textContent = p.body || (p.t ? `[${p.t}]` : '');
+    }
+    row.appendChild(bubble);
+
+    const meta = document.createElement('div');
+    meta.className = 'msg-meta';
+    const dt = new Date(m.ts);
+    const timeStr = `${String(dt.getHours()).padStart(2, '0')}:${String(dt.getMinutes()).padStart(2, '0')}`;
+    const tags = [timeStr, `${m.bucket}B`];
+    if (m.onion) tags.push('🧅VL1O');
+    meta.textContent = tags.join(' · ');
+
+    if (m.burnAt > 0) {
+      const rem = Math.max(0, Math.ceil((m.burnAt - now) / 1000));
+      const bSpan = document.createElement('span');
+      bSpan.className = 'burn-badge';
+      bSpan.dataset.burnUid = m.uid;
+      bSpan.textContent = `🔥 ${rem}s`;
+      meta.appendChild(bSpan);
+    }
+    row.appendChild(meta);
+    feed.appendChild(row);
+  }
+  feed.scrollTop = feed.scrollHeight;
+}
+
+// Burn-After-Reading Live Countdown Sweeper
+setInterval(() => {
+  const now = Date.now();
+  let changed = false;
+  for (const peer of peers.values()) {
+    for (let i = peer.messages.length - 1; i >= 0; i--) {
+      const m = peer.messages[i];
+      if (!m.burnAt) continue;
+      const rem = Math.ceil((m.burnAt - now) / 1000);
+      const badge = document.querySelector(`[data-burn-uid="${m.uid}"]`);
+      if (rem <= 0) {
+        const row = document.querySelector(`[data-uid="${m.uid}"]`);
+        if (row) row.classList.add('burning');
+        peer.messages.splice(i, 1);
+        changed = true;
+      } else if (badge) {
+        badge.textContent = `🔥 ${rem}s`;
+      }
+    }
+  }
+  if (changed) {
+    setTimeout(() => renderChat(), 420);
+  }
+}, 500);
+
+// Animated Sticker Drawer
+function initStickerDrawer() {
+  if (!stk) return;
+  const packsEl = $('stickerPacks');
+  packsEl.innerHTML = '';
+  for (const pack of stk.STICKER_PACKS) {
+    const btn = document.createElement('button');
+    btn.type = 'button';
+    btn.className = `pack-btn${pack.id === currentStickerPack ? ' active' : ''}`;
+    btn.textContent = `${pack.icon} ${pack.en}`;
+    btn.addEventListener('click', () => {
+      currentStickerPack = pack.id;
+      initStickerDrawer();
+    });
+    packsEl.appendChild(btn);
+  }
+
+  const gridEl = $('stickerGrid');
+  gridEl.innerHTML = '';
+  const items = stk.STICKERS.filter((s) => s.pack === currentStickerPack);
+  for (const s of items) {
+    const tile = document.createElement('button');
+    tile.type = 'button';
+    tile.className = 'sticker-tile';
+    tile.innerHTML = `${stk.renderStickerSVG(s.id, 72)}<small>${escapeHtml(s.name)}</small>`;
+    tile.addEventListener('click', () => {
+      const burn = BURN_OPTIONS[burnIdx];
+      sendPayload({
+        id: `stk_${Date.now()}`,
+        t: 'sticker',
+        ts: Date.now(),
+        body: s.caption,
+        burn,
+        view_once: false,
+        reply_to: null,
+        sticker: { id: s.id, pack: s.pack },
+        group: null,
+        voice: null,
+      });
+      $('stickerDrawer').classList.remove('open');
+      $('stickerToggleBtn').classList.remove('active');
+    });
+    gridEl.appendChild(tile);
+  }
+}
+
+// ===========================================================================
+// PART D: CONTROLS, QUICK PAIR, AND PANIC FREEZE / HOLD-TO-WIPE
+// ===========================================================================
+
+$('togglePairBtn').addEventListener('click', () => {
+  $('pairDrawer').classList.toggle('open');
+  $('togglePairBtn').classList.toggle('active', $('pairDrawer').classList.contains('open'));
+});
+
+$('onionToggleBtn').addEventListener('click', () => {
+  onionEnabled = !onionEnabled;
+  $('onionToggleBtn').classList.toggle('active', onionEnabled);
+  $('onionToggleBtn').textContent = `🧅 Onion: ${onionEnabled ? 'ON' : 'OFF'}`;
+  if (onionEnabled && !relayPub && ws && ws.readyState === WebSocket.OPEN) {
+    ws.send(vl.encodeRelayInfoReq());
+  }
+  showToast(onionEnabled ? '🧅 VL1O Onion Routing enabled' : 'Direct Sealed Sender mode');
+});
+
+$('burnCycleBtn').addEventListener('click', () => {
+  burnIdx = (burnIdx + 1) % BURN_OPTIONS.length;
+  const secs = BURN_OPTIONS[burnIdx];
+  $('burnCycleBtn').classList.toggle('active', secs > 0);
+  $('burnCycleBtn').textContent = secs > 0 ? `🔥 Burn: ${secs}s` : '🔥 Burn: OFF';
+});
+
+$('chaffBtn').addEventListener('click', () => {
+  const peer = peers.get(activePeerHex);
+  if (!peer || !ws || ws.readyState !== WebSocket.OPEN || !vl) {
+    showToast('Pair an online peer to emit cover chaff');
+    return;
+  }
+  const chaffBlob = vl.sealEnvelope({
+    senderIkPub: identity.ik.pub,
+    recipientIkPub: peer.ikPub,
+    flags: vl.FLAG_CHAFF,
+    ratchetMsg: vl.randomBytes(96),
+  });
+  ws.send(vl.encodeSend(peer.mailbox, 120, chaffBlob));
+  showToast('👻 Sealed cover chaff packet sent');
+});
+
+$('rotateIdBtn').addEventListener('click', () => {
+  if (!cryptoReady) return;
+  for (const p of peers.values()) {
+    if (p.session) p.session.zeroize();
+  }
+  peers.clear();
+  activePeerHex = null;
+  initOrRestoreIdentity(true);
+  connectRelay();
+  renderPeers();
+  renderSas();
+  renderChat();
+  showToast('↻ Fresh X25519 Fridge Identity generated');
+});
+
+async function copyText(str, label) {
+  try {
+    await navigator.clipboard.writeText(str);
+    showToast(`Copied ${label}!`);
+  } catch {
+    prompt(`Copy ${label}:`, str);
+  }
+}
+
+$('copyBundleBtn').addEventListener('click', () => copyText(getMyBundleJson(), 'Fridge Key Bundle'));
+$('copyMailboxBtn').addEventListener('click', () => copyText(identity ? identity.mailboxHex : '', 'Mailbox ID'));
+
+$('pairAddBtn').addEventListener('click', () => {
+  if (!cryptoReady) {
+    showToast('Crypto engine unavailable in standalone mode');
+    return;
+  }
+  const raw = $('pairPeerInput').value.trim();
+  const label = $('pairLabelInput').value.trim();
+  const pskStr = $('pairPskInput').value.trim();
+  if (!raw) {
+    showToast('Paste a Key Bundle JSON, Mailbox ID, or IK:SPK');
+    return;
+  }
+
+  let psk = null;
+  if (pskStr) {
+    try {
+      const b = vl.fromHex(pskStr);
+      if (b.length !== 32) throw new Error('PSK must be 32 bytes (64 hex chars)');
+      psk = b;
+    } catch (err) {
+      showToast(`Invalid PSK: ${err.message}`);
+      return;
+    }
+  }
+
+  try {
+    // 1. JSON Bundle from Fridge UI or Main Web PWA
+    if (raw.startsWith('{')) {
+      const obj = JSON.parse(raw);
+      const ikHex = obj.ik || obj.ik_pub || obj.ikPub || obj.identityKey;
+      const spkHex = obj.spk || obj.spk_pub || obj.spkPub || obj.signedPreKey || ikHex;
+      if (!ikHex) throw new Error('Missing ik/ik_pub in bundle');
+      const peer = upsertPeer(vl.fromHex(ikHex), vl.fromHex(spkHex), label || obj.name || obj.label || '', psk);
+      selectPeer(peer.ikHex);
+      $('pairPeerInput').value = '';
+      $('pairDrawer').classList.remove('open');
+      showToast(`Paired with ${peer.label}!`);
+      return;
+    }
+
+    // 2. ik_hex:spk_hex
+    if (raw.includes(':')) {
+      const [ikHex, spkHex] = raw.split(':').map((s) => s.trim());
+      const peer = upsertPeer(vl.fromHex(ikHex), vl.fromHex(spkHex || ikHex), label, psk);
+      selectPeer(peer.ikHex);
+      $('pairPeerInput').value = '';
+      $('pairDrawer').classList.remove('open');
+      showToast(`Paired with ${peer.label}!`);
+      return;
+    }
+
+    // 3. 64-hex string -> query relay FETCH_BUNDLE first; fallback to raw IK_pub
+    const hexBytes = vl.fromHex(raw);
+    if (hexBytes.length !== 32) throw new Error('Expected 64 hex characters (32 bytes)');
+    if (ws && ws.readyState === WebSocket.OPEN) {
+      pendingBundleFetch = { mailboxHex: vl.toHex(hexBytes), label, psk };
+      ws.send(vl.encodeFetchBundle(hexBytes));
+      showToast('Looking up peer bundle on relay...');
+      // Fallback: if relay responds not found or user pasted a raw IK_pub, allow manual IK:IK
+      $('pairPeerInput').value = '';
+    } else {
+      const peer = upsertPeer(hexBytes, hexBytes, label, psk);
+      selectPeer(peer.ikHex);
+      $('pairPeerInput').value = '';
+      $('pairDrawer').classList.remove('open');
+      showToast(`Paired with ${peer.label} (IK=SPK)`);
+    }
+  } catch (err) {
+    showToast(`Pair error: ${err.message}`);
+  }
+});
+
+$('stickerToggleBtn').addEventListener('click', () => {
+  const open = $('stickerDrawer').classList.toggle('open');
+  $('stickerToggleBtn').classList.toggle('active', open);
+});
+
+$('chatForm').addEventListener('submit', (e) => {
+  e.preventDefault();
+  const body = $('msgInput').value.trim();
+  if (!body) return;
+  const burn = BURN_OPTIONS[burnIdx];
+  sendPayload({
+    id: `m_${Date.now()}`,
+    t: 'text',
+    ts: Date.now(),
+    body,
+    burn,
+    view_once: false,
+    reply_to: null,
+    sticker: null,
+    group: null,
+    voice: null,
+  });
+  $('msgInput').value = '';
+});
+
+// Panic Freeze Button (Quick Tap -> 3.5°C Screen | Hold 1.2s -> Panic-Wipe Keys!)
+const freezeBtn = $('freezeBtn');
+const wipeFill = $('wipeFill');
+const freezeLabel = $('freezeLabel');
+let holdInterval = null;
+let holdStart = 0;
+let didWipe = false;
+
+function panicWipe() {
+  didWipe = true;
+  clearInterval(holdInterval);
+  holdInterval = null;
+  wipeFill.style.width = '0%';
+  freezeLabel.textContent = '❄️ FREEZE';
+
+  if (vl && identity) {
+    vl.zeroize(identity.ik.priv);
+    vl.zeroize(identity.spk.priv);
+  }
+  for (const p of peers.values()) {
+    if (p.session) p.session.zeroize();
+    if (p.psk && vl) vl.zeroize(p.psk);
+  }
+  peers.clear();
+  activePeerHex = null;
+  identity = null;
+  try { sessionStorage.removeItem(SESSION_ID_KEY); } catch { /* ignore */ }
+  clearInterval(pingTimer);
+  clearTimeout(reconnectTimer);
+  if (ws) {
+    try { ws.onclose = null; ws.close(); } catch { /* ignore */ }
+    ws = null;
+  }
+  renderPeers();
+  renderSas();
+  renderChat();
+  lockToFridge(true);
+
+  // Quietly spin fresh clean ephemeral identity when next unlocked
+  setTimeout(() => {
+    if (cryptoReady) {
+      initOrRestoreIdentity(true);
+      connectRelay();
+    }
+  }, 500);
+}
+
+freezeBtn.addEventListener('pointerdown', (e) => {
+  e.preventDefault();
+  didWipe = false;
+  holdStart = Date.now();
+  freezeLabel.textContent = 'HOLD TO WIPE';
+  clearInterval(holdInterval);
+  holdInterval = setInterval(() => {
+    const pct = Math.min(100, ((Date.now() - holdStart) / 1200) * 100);
+    wipeFill.style.width = `${pct}%`;
+    if (pct >= 100) {
+      panicWipe();
+    }
+  }, 40);
+});
+
+function endFreezeHold() {
+  if (!holdInterval) return;
+  clearInterval(holdInterval);
+  holdInterval = null;
+  wipeFill.style.width = '0%';
+  freezeLabel.textContent = '❄️ FREEZE';
+  if (!didWipe) {
+    lockToFridge(false);
+  }
+}
+
+freezeBtn.addEventListener('pointerup', endFreezeHold);
+freezeBtn.addEventListener('pointercancel', endFreezeHold);
+freezeBtn.addEventListener('pointerleave', () => {
+  if (holdInterval && !didWipe) {
+    clearInterval(holdInterval);
+    holdInterval = null;
+    wipeFill.style.width = '0%';
+    freezeLabel.textContent = '❄️ FREEZE';
+  }
+});
+
+// Boot Sequence
+(async function boot() {
+  cryptoReady = await loadModules();
+  if (!cryptoReady) {
+    $('standaloneBanner').classList.add('show');
+    setWsState('err', 'STANDALONE MODE');
+    return;
+  }
+  initOrRestoreIdentity(false);
+  initStickerDrawer();
+  connectRelay();
+})();
+</script>
+</body>
+</html>

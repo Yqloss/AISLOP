@@ -1,0 +1,11 @@
+[package]
+name = "velvetlock-crypto"
+version = "0.1.0"
+edition = "2021"
+description = "Zero-dependency VelvetLock Protocol v1 (VL1) cryptographic core"
+
+[features]
+default = ["std"]
+std = []
+
+[dependencies]

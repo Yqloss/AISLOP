@@ -1,0 +1,16 @@
+{
+  "name": "VelvetLock — Zero-Knowledge E2EE Messenger",
+  "short_name": "VelvetLock",
+  "description": "Ultra-secure dark-velvet E2EE messenger powered by VL1 Double Ratchet, Sealed Sender & Onion Routing.",
+  "start_url": "./index.html",
+  "display": "standalone",
+  "background_color": "#09060f",
+  "theme_color": "#ff3d81",
+  "icons": [
+    {
+      "src": "data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 128 128'%3E%3Crect width='128' height='128' rx='28' fill='%2309060f'/%3E%3Cpath d='M42 58V44a22 22 0 0 1 44 0v14' fill='none' stroke='%23a855f7' stroke-width='10' stroke-linecap='round'/%3E%3Crect x='30' y='56' width='68' height='50' rx='14' fill='%23ff3d81'/%3E%3Ccircle cx='64' cy='78' r='7' fill='%2309060f'/%3E%3C/svg%3E",
+      "sizes": "128x128",
+      "type": "image/svg+xml"
+    }
+  ]
+}

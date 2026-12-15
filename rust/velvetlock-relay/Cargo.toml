@@ -1,0 +1,8 @@
+[package]
+name = "velvetlock-relay"
+version = "0.1.0"
+edition = "2021"
+description = "Zero-Knowledge Blind Relay Server (TCP + WebSocket + Static HTTP) for VelvetLock IM"
+
+[dependencies]
+velvetlock-crypto = { path = "../velvetlock-crypto" }

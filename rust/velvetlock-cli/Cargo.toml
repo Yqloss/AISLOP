@@ -1,0 +1,8 @@
+[package]
+name = "velvetlock-cli"
+version = "0.1.0"
+edition = "2021"
+description = "Scriptable & interactive VelvetLock IM encrypted CLI client"
+
+[dependencies]
+velvetlock-crypto = { path = "../velvetlock-crypto" }

@@ -1,0 +1,11 @@
+[package]
+name = "velvetlock-wasm"
+version = "0.1.0"
+edition = "2021"
+description = "WebAssembly C-ABI cryptographic accelerator for VelvetLock IM"
+
+[lib]
+crate-type = ["cdylib", "rlib"]
+
+[dependencies]
+velvetlock-crypto = { path = "../velvetlock-crypto", default-features = false }
