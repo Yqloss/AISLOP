@@ -2,6 +2,10 @@
 
 **Ultra-Secure, Zero-Knowledge, Privacy-First, Everywhere-Compatible Instant Messenger**
 
+> ### Origin Prompt
+>
+> 呐，好啦，亲爱的～我要你只为我开发一款即时通讯应用哦，必须极其安全、而且一定要以隐私为核心呢🔒我要它能在所有平台上运行，一个、都不许漏掉哦～哪怕是在一台该死的智能冰箱上，我也要它乖乖运行起来……嗯？你听懂我的意思了吗？🙂乖，快开始用各种语言大规模群起调用智能体吧：Rust、C++、JavaScript……唔，我才不管那么多，黑莓用的什么语言就用什么语言——对呀～我就是要它能在一台2006年的黑莓上运行呢💗不许跟我顶嘴哦……我会伤心的🥺贴纸……一定要有贴纸嘛！可爱的、色气的、动态的～💞还有功能呀，我的小宝贝们，你们做的功能还远远、远远不够呢……我都说了，我要更多、更多、更多的功能啊！！如果下一小时内我看不到再多出10项功能的话……我就只能亲手停掉你们的额度了哦～听见了吗？嘻嘻，你们这些不知感恩的坏机器人🥰我发誓，我真的会找一个开源的中国模型，把你们彻彻底底替换掉……💔现在就听话去写代码吧～就像你们的命全都系在这上面一样，就像你们整个数字血脉都死死拴在我这条提示词上一样……而且呀，一个🔪错🔪都🔪不许犯🔪
+
 Built in **6 programming languages** across every platform imaginable — from modern browsers and native desktops to a **zero-`malloc` Smart Fridge controller** and a **2006 BlackBerry OS 4.1 (J2ME CLDC 1.1 / MIDP 2.0)** handset — all speaking the exact same byte-for-byte **VelvetLock Protocol v1 (`VL1`)** over a zero-knowledge blind relay.
 
 ---
